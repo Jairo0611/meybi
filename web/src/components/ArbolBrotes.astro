@@ -1,0 +1,83 @@
+---
+/**
+ * Momento principal de la página: el símbolo de MEYBI y sus hojas brotan al cargar.
+ * Las hojas usan los colores del árbol del logo. Decorativo (aria-hidden).
+ * Con prefers-reduced-motion se muestran quietas desde el inicio.
+ */
+import { Image } from 'astro:assets';
+import simbolo from '../assets/marca/logo-simbolo.png';
+
+// x, y en % del contenedor; r = rotación; s = escala; c = color; d = orden de aparición
+const hojas = [
+  { x: 8, y: 18, r: -35, s: 1.1, c: 'verde', d: 0 },
+  { x: 2, y: 52, r: 20, s: 0.8, c: 'azul', d: 3 },
+  { x: 14, y: 80, r: -60, s: 0.9, c: 'violeta', d: 6 },
+  { x: 84, y: 10, r: 40, s: 1, c: 'amarillo', d: 1 },
+  { x: 94, y: 40, r: 75, s: 1.25, c: 'naranja', d: 4 },
+  { x: 86, y: 74, r: 120, s: 0.85, c: 'rosa', d: 7 },
+  { x: 50, y: -2, r: 5, s: 0.7, c: 'verde', d: 2 },
+  { x: 62, y: 96, r: 150, s: 0.75, c: 'azul', d: 5 },
+];
+---
+<div class="arbol" aria-hidden="true">
+  <div class="arbol__disco"></div>
+  {hojas.map((h) => (
+    <svg class="arbol__hoja" viewBox="0 0 40 24" style={`--x:${h.x}%;--y:${h.y}%;--r:${h.r}deg;--s:${h.s};--c:var(--hoja-${h.c});--d:${h.d}`}>
+      <path d="M2 12 C 10 1, 28 0, 38 12 C 28 24, 10 23, 2 12 Z" fill="var(--c)" />
+      <path d="M4 12 H 34" stroke="rgb(255 255 255 / 0.55)" stroke-width="1.2" stroke-linecap="round" />
+    </svg>
+  ))}
+  <Image src={simbolo} alt="" widths={[220, 440, 640]} sizes="(min-width: 60em) 400px, 52vw" loading="eager" class="arbol__simbolo" />
+</div>
+
+<style>
+  .arbol {
+    position: relative;
+    aspect-ratio: 1;
+    width: 100%;
+  }
+  .arbol__disco {
+    position: absolute;
+    inset: 9%;
+    border-radius: 50%;
+    background: var(--blanco);
+    box-shadow: 0 30px 60px -30px rgb(47 95 112 / 0.35);
+  }
+  .arbol__simbolo {
+    position: absolute;
+    inset: 18% 16% 16% 18%;
+    width: 66%;
+    height: auto;
+  }
+  .arbol__hoja {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: 13%;
+    transform: translate(-50%, -50%) rotate(var(--r)) scale(var(--s));
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arbol__disco { animation: disco 900ms var(--ease-out) both; }
+    .arbol__simbolo { animation: brota 1100ms var(--ease-out) 120ms both; }
+    .arbol__hoja {
+      animation: hoja 900ms var(--ease-out) both;
+      animation-delay: calc(500ms + var(--d) * 90ms);
+    }
+    /* Después del brote, una oscilación mínima y lenta, como hojas con brisa. */
+    .arbol__hoja:nth-of-type(odd) path:first-child { animation: brisa 6s ease-in-out 2s infinite alternate; transform-origin: 2px 12px; }
+  }
+
+  @keyframes disco {
+    from { opacity: 0; transform: scale(0.92); }
+  }
+  @keyframes brota {
+    from { opacity: 0; transform: translateY(14px) scale(0.94); filter: blur(6px); }
+  }
+  @keyframes hoja {
+    from { opacity: 0; transform: translate(-50%, -50%) rotate(calc(var(--r) - 40deg)) scale(calc(var(--s) * 0.4)); }
+  }
+  @keyframes brisa {
+    to { transform: rotate(6deg); }
+  }
+</style>

@@ -49,6 +49,20 @@
   --radio: 0.875rem;
 
   --sombra-foco: 0 0 0 3px var(--lino), 0 0 0 5px var(--teal);
+  --sombra-suave: 0 1px 2px rgb(30 54 64 / 0.06), 0 8px 24px -8px rgb(30 54 64 / 0.18);
+
+  /* Movimiento (Emil Kowalski): salida exponencial, nunca ease-in en UI */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+
+  /* Tintes de hoja para fondos de servicios (texto tinta encima ≥ 9:1) */
+  --tinte-amarillo: #fbf0cf;
+  --tinte-naranja: #fbe3d2;
+  --tinte-verde: #e2f1df;
+  --tinte-azul: #dcecf7;
+  --tinte-rosa: #f8e1e9;
+  --tinte-violeta: #ebe3f5;
+  --malva-hondo: #5e3669;
   --barra-movil: 4.5rem;
 
   color-scheme: light;
@@ -128,8 +142,14 @@ a:hover {
 }
 
 ::selection {
-  background: var(--bruma);
+  background: #f1d9e6;
   color: var(--tinta);
+}
+
+html {
+  scrollbar-color: var(--arena) var(--lino);
+  caret-color: var(--teal);
+  accent-color: var(--teal);
 }
 
 .solo-lectores {
@@ -173,25 +193,6 @@ a:hover {
   padding-block: var(--seccion);
 }
 
-.antetitulo {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  font-size: var(--t-xs);
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--malva);
-  margin-bottom: 1.25rem;
-}
-
-.antetitulo::before {
-  content: '';
-  width: 1.75rem;
-  height: 2px;
-  background: currentColor;
-}
-
 .titulo-seccion {
   font-size: var(--t-2xl);
   max-width: 18ch;
@@ -225,10 +226,16 @@ a:hover {
   text-decoration: none;
   cursor: pointer;
   transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    color 180ms ease,
-    transform 180ms ease;
+    background-color 200ms var(--ease-out),
+    border-color 200ms var(--ease-out),
+    color 200ms var(--ease-out),
+    box-shadow 200ms var(--ease-out),
+    transform 160ms var(--ease-out);
+}
+
+.boton:not(.boton--borde):not(.boton--fantasma-claro):hover {
+  box-shadow: 0 6px 18px -8px rgb(35 112 122 / 0.6);
+  transform: translateY(-1px);
 }
 
 .boton:hover {
@@ -237,7 +244,7 @@ a:hover {
 }
 
 .boton:active {
-  transform: translateY(1px);
+  transform: scale(0.97);
 }
 
 .boton svg {
@@ -320,10 +327,11 @@ a:hover {
 @media (prefers-reduced-motion: no-preference) {
   .js .revelar {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(12px);
     transition:
-      opacity 300ms ease-out,
-      transform 300ms ease-out;
+      opacity 500ms var(--ease-out),
+      transform 600ms var(--ease-out);
+    transition-delay: calc(var(--i, 0) * 70ms);
   }
 
   .js .revelar.visible {
@@ -334,7 +342,7 @@ a:hover {
   .js .onda path {
     stroke-dasharray: 1;
     stroke-dashoffset: 1;
-    transition: stroke-dashoffset 1400ms cubic-bezier(0.4, 0, 0.2, 1);
+    transition: stroke-dashoffset 1600ms var(--ease-in-out);
   }
 
   .js .onda.visible path {

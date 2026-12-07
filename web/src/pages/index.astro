@@ -1,11 +1,10 @@
 ---
-import { Image } from 'astro:assets';
 import Base from '../layouts/Base.astro';
 import Onda from '../components/Onda.astro';
 import Icono from '../components/Icono.astro';
 import Pendiente from '../components/Pendiente.astro';
 import EstadoHorario from '../components/EstadoHorario.astro';
-import simbolo from '../assets/marca/logo-simbolo.png';
+import ArbolBrotes from '../components/ArbolBrotes.astro';
 import {
   sitio, presentacion, contacto, sede, horario, servicios, publico, sesion,
   equipo, primeraConsulta, preguntas, testimonios,
@@ -13,6 +12,8 @@ import {
 import { enlaceTelefono, enlaceWhatsapp, enlaceMapa, direccionCompleta } from '../lib/enlaces';
 
 const iniciales = (nombre: string) => nombre.split(' ').filter((_, i, a) => i === 0 || i === a.length - 2).map((p) => p[0]).join('');
+const coloresEquipo = ['verde', 'violeta', 'azul', 'naranja'];
+const hojasPublico = ['amarillo', 'azul', 'rosa'];
 
 // Datos estructurados para buscadores (solo datos reales).
 const jsonLd = {
@@ -41,45 +42,46 @@ const jsonLd = {
   areaServed: 'Lima',
   availableLanguage: 'es',
 };
+// La frase vive en el archivo de contenido; se separa la última parte para el acento de color.
+const palabras = presentacion.frase.trim().split(' ');
+const fraseAcento = palabras.slice(-2).join(' ');
+const fraseInicio = palabras.slice(0, -2).join(' ');
 ---
 <Base>
   <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
 
-  <!-- 1. Apertura -->
+  <!-- 1. Apertura: el árbol brota (momento principal) -->
   <section class="apertura" aria-labelledby="titulo-principal">
     <div class="contenedor apertura__rejilla">
       <div class="apertura__texto">
-        <p class="antetitulo">Centro Psicológico · Lima</p>
         <h1 id="titulo-principal" class="apertura__titulo">
-          {presentacion.frase.replace('por dentro.', '')}<span class="apertura__acento">por dentro.</span>
+          <span class="linea" style="--l:0">{fraseInicio}</span>
+          <span class="linea apertura__acento" style="--l:1">{fraseAcento}<svg class="trazo" viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 16 C 70 4, 150 4, 296 12" /></svg></span>
         </h1>
-        <p class="apertura__bajada">{presentacion.bajada}</p>
-        <div class="apertura__acciones">
-          <a class="boton" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Solicitar cita por WhatsApp</a>
-          <a class="boton boton--borde" href={enlaceTelefono}><Icono nombre="telefono" /> Llamar al {contacto.telefonoVisible}</a>
+        <p class="apertura__bajada entra" style="--l:2">{presentacion.bajada}</p>
+        <div class="apertura__acciones entra" style="--l:3">
+          <a class="boton boton--grande" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Pedir cita por WhatsApp</a>
+          <a class="boton boton--borde boton--grande" href={enlaceTelefono}><Icono nombre="telefono" /> Llamar al {contacto.telefonoVisible}</a>
         </div>
-        <div class="apertura__datos">
+        <div class="apertura__datos entra" style="--l:4">
           <EstadoHorario />
-          <p class="apertura__sede"><Icono nombre="mapa" /> <span>{sede.direccion}, {sede.distrito} <span class="apertura__virtual">· también en línea</span></span></p>
+          <p class="apertura__sede"><Icono nombre="mapa" /> <span>{sede.direccion}, {sede.distrito} · también en línea</span></p>
         </div>
       </div>
-      <div class="apertura__arbol" aria-hidden="true">
-        <Image src={simbolo} alt="" widths={[220, 440, 640]} sizes="(min-width: 60em) 420px, 24vw" loading="lazy" />
+      <div class="apertura__arbol">
+        <ArbolBrotes />
       </div>
     </div>
-    <div class="contenedor"><Onda /></div>
   </section>
 
   <!-- 2. ¿Para quién? -->
-  <section class="seccion seccion--corta" aria-labelledby="t-para-quien">
-    <div class="contenedor dos-columnas">
-      <div class="revelar">
-        <p class="antetitulo">¿Para quién es?</p>
-        <h2 id="t-para-quien" class="titulo-seccion">Para cada etapa de la vida.</h2>
-      </div>
-      <ul class="entradas revelar">
-        {publico.entradas.map((e) => (
-          <li class="entradas__item">
+  <section class="para-quien" aria-labelledby="t-para-quien">
+    <div class="contenedor">
+      <h2 id="t-para-quien" class="para-quien__titulo">Acompañamos cada etapa de la vida, <span>desde los 3 años.</span></h2>
+      <ul class="entradas">
+        {publico.entradas.map((e, i) => (
+          <li class="entrada-publico">
+            <span class:list={['entrada-publico__hoja', `hoja--${hojasPublico[i]}`]} aria-hidden="true"></span>
             <h3>{e.titulo}</h3>
             <p>{e.texto}</p>
           </li>
@@ -88,33 +90,34 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- 3. Servicios -->
+  <!-- 3. Servicios: mosaico con el color de cada hoja -->
   <section id="servicios" class="seccion servicios" aria-labelledby="t-servicios">
     <div class="contenedor">
-      <div class="servicios__cabeza revelar">
-        <p class="antetitulo">Servicios</p>
+      <div class="servicios__cabeza">
         <h2 id="t-servicios" class="titulo-seccion">Lo que trabajamos en consulta</h2>
-        <p class="entrada">El psicólogo te recomendará el enfoque que mejor se ajuste después de conocerte. Todos se ofrecen de forma presencial y virtual.</p>
+        <p class="entrada">Después de conocerte, te recomendamos el enfoque que mejor se ajuste. Todos se ofrecen de forma presencial y virtual.</p>
       </div>
-      <ol class="servicios__lista">
+      <ul class="mosaico">
         {servicios.map((s, i) => (
-          <li class="servicio revelar" id={`servicio-${s.id}`}>
-            <span class="servicio__numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-            <h3 class="servicio__nombre"><span class:list={['hoja', `hoja--${s.hoja}`]} aria-hidden="true"></span>{s.nombre}</h3>
-            <p class="servicio__texto">{s.descripcion}</p>
+          <li class:list={['tesela', `tesela--${s.hoja}`, 'revelar']} style={`--i:${i}`} id={`servicio-${s.id}`}>
+            <svg class="tesela__hoja" viewBox="0 0 40 24" aria-hidden="true"><path d="M2 12 C 10 1, 28 0, 38 12 C 28 24, 10 23, 2 12 Z" /></svg>
+            <h3 class="tesela__nombre">{s.nombre}</h3>
+            <p class="tesela__texto">{s.descripcion}</p>
           </li>
         ))}
-      </ol>
+      </ul>
+      <div class="contenedor-onda"><Onda /></div>
     </div>
   </section>
 
-  <!-- 4. La hora completa -->
+  <!-- 4. La hora completa: banda de marca -->
   <section class="hora" aria-labelledby="t-hora">
-    <div class="contenedor hora__rejilla revelar">
-      <p class="hora__cifra" aria-hidden="true">45<span>min</span></p>
+    <div class="contenedor hora__rejilla">
+      <p class="hora__cifra" aria-hidden="true"><span class="hora__num">45</span><span class="hora__mas">+</span><span class="hora__fam">familia</span></p>
       <div>
         <h2 id="t-hora" class="hora__titulo">Cuarenta y cinco minutos contigo. El resto de la hora, con tu familia.</h2>
         <p class="hora__texto">{sesion.asesoriaFamiliar} Así lo trabajado en consulta también se sostiene en casa.</p>
+        <a class="boton boton--claro" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Quiero agendar</a>
       </div>
     </div>
   </section>
@@ -122,14 +125,13 @@ const jsonLd = {
   <!-- 5. Primera consulta -->
   <section id="primera-consulta" class="seccion" aria-labelledby="t-primera">
     <div class="contenedor dos-columnas">
-      <div class="revelar pegajoso">
-        <p class="antetitulo">Primera consulta</p>
+      <div class="pegajoso">
         <h2 id="t-primera" class="titulo-seccion">Cómo empezamos</h2>
         <p class="entrada">{presentacion.nosotros}</p>
       </div>
       <ol class="pasos">
         {primeraConsulta.pasos.map((p, i) => (
-          <li class="paso revelar">
+          <li class="paso">
             <span class="paso__n" aria-hidden="true">{i + 1}</span>
             <div>
               <h3>{p.titulo}</h3>
@@ -144,14 +146,11 @@ const jsonLd = {
   <!-- 6. Equipo -->
   <section id="equipo" class="seccion equipo" aria-labelledby="t-equipo">
     <div class="contenedor">
-      <div class="revelar">
-        <p class="antetitulo">Equipo</p>
-        <h2 id="t-equipo" class="titulo-seccion">Quiénes te acompañan</h2>
-      </div>
+      <h2 id="t-equipo" class="titulo-seccion">Quiénes te acompañan</h2>
       <ul class="equipo__lista">
-        {equipo.map((p) => (
-          <li class="persona revelar">
-            <div class="persona__retrato" aria-hidden="true">
+        {equipo.map((p, i) => (
+          <li class="persona">
+            <div class:list={['persona__retrato', `persona__retrato--${coloresEquipo[i % coloresEquipo.length]}`]} aria-hidden="true">
               {p.foto ? <img src={p.foto} alt="" /> : <span>{iniciales(p.nombre)}</span>}
             </div>
             <div class="persona__texto">
@@ -165,36 +164,32 @@ const jsonLd = {
     </div>
   </section>
 
-  <!-- 7. Testimonios (espacio reservado) -->
-  <section class="seccion seccion--corta testimonios" aria-labelledby="t-testimonios">
-    <div class="contenedor testimonios__caja revelar">
-      <div>
-        <p class="antetitulo">Experiencias</p>
-        <h2 id="t-testimonios" class="titulo-seccion">Lo que cuentan quienes ya vinieron</h2>
+  <!-- 7. Experiencias (espacio reservado para testimonios aprobados) -->
+  <section class="experiencias" aria-labelledby="t-testimonios">
+    <div class="contenedor">
+      <div class="experiencias__caja">
+        <h2 id="t-testimonios" class="experiencias__titulo">Lo que cuentan quienes ya vinieron</h2>
+        {testimonios.activos && testimonios.lista.length > 0 ? (
+          <ul>{testimonios.lista.map((t) => <li><blockquote>{t.texto}</blockquote><p>{t.autor}</p></li>)}</ul>
+        ) : (
+          <div class="experiencias__vacio">
+            <p>Lee las reseñas de nuestros pacientes en Google, o deja la tuya.</p>
+            <a class="boton boton--claro" href={sede.resenas} rel="noopener">Ver reseñas en Google <Icono nombre="flecha" /></a>
+          </div>
+        )}
       </div>
-      {testimonios.activos && testimonios.lista.length > 0 ? (
-        <ul>{testimonios.lista.map((t) => <li><blockquote>{t.texto}</blockquote><p>{t.autor}</p></li>)}</ul>
-      ) : (
-        <div class="testimonios__vacio">
-          <p>Lee las reseñas de nuestros pacientes en Google, o deja la tuya.</p>
-          <a class="boton boton--borde" href={sede.resenas} rel="noopener">Ver reseñas en Google <Icono nombre="flecha" /></a>
-        </div>
-      )}
     </div>
   </section>
 
   <!-- 8. Preguntas frecuentes -->
-  <section id="preguntas" class="seccion" aria-labelledby="t-preguntas">
+  <section id="preguntas" class="seccion seccion--arriba" aria-labelledby="t-preguntas">
     <div class="contenedor dos-columnas">
-      <div class="revelar">
-        <p class="antetitulo">Preguntas frecuentes</p>
-        <h2 id="t-preguntas" class="titulo-seccion">Antes de venir</h2>
-      </div>
-      <div class="preguntas revelar">
+      <h2 id="t-preguntas" class="titulo-seccion">Antes de venir</h2>
+      <div class="preguntas">
         {preguntas.map((p) => (
           <details class="pregunta">
             <summary>{p.pregunta}</summary>
-            <p>{p.respuesta}</p>
+            <div class="pregunta__cuerpo"><p>{p.respuesta}</p></div>
           </details>
         ))}
       </div>
@@ -204,9 +199,8 @@ const jsonLd = {
   <!-- 9. Visítanos -->
   <section id="visitanos" class="visitanos" aria-labelledby="t-visitanos">
     <div class="contenedor visitanos__rejilla">
-      <div class="revelar">
-        <p class="antetitulo antetitulo--claro">Visítanos</p>
-        <h2 id="t-visitanos" class="visitanos__titulo">Te esperamos en San Juan de Lurigancho.</h2>
+      <div>
+        <h2 id="t-visitanos" class="visitanos__titulo">Te esperamos en <span>San Juan de Lurigancho.</span></h2>
         <address class="visitanos__direccion">
           {sede.direccion}<br />{sede.distrito} {sede.codigoPostal}, {sede.ciudad}
         </address>
@@ -217,7 +211,7 @@ const jsonLd = {
         </div>
         <p class="solo-lectores" aria-live="polite" data-copiar-aviso></p>
       </div>
-      <div class="revelar">
+      <div class="visitanos__panel">
         <h3 class="visitanos__sub">Horario</h3>
         <EstadoHorario tono="oscuro" />
         <dl class="horario">
@@ -257,270 +251,220 @@ const jsonLd = {
 
 <style>
   /* 1. Apertura ---------------------------------------------------------- */
-  .apertura { padding-top: clamp(2rem, 1rem + 4vw, 5rem); }
-  .apertura__rejilla {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    align-items: start;
-    gap: 1rem;
+  .apertura {
+    position: relative;
+    padding-block: clamp(2rem, 1rem + 4vw, 5rem) clamp(3rem, 2rem + 4vw, 6rem);
+    overflow: hidden;
   }
-  .apertura__texto { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 1; }
-  /* En el teléfono el símbolo ya está en la cabecera: la frase y los botones van primero. */
-  .apertura__arbol { display: none; }
-  @media (min-width: 40em) {
-    .apertura__arbol { display: block; grid-column: 2; grid-row: 1; width: clamp(8rem, 24vw, 12rem); }
-    .apertura__titulo { padding-right: 10rem; }
-  }
+  .apertura__rejilla { display: grid; gap: 2.5rem; align-items: center; }
   .apertura__titulo {
     font-size: var(--t-3xl);
-    font-weight: 380;
-    line-height: 1.02;
-    letter-spacing: -0.025em;
-    max-width: 12ch;
+    font-weight: 400;
+    line-height: 1;
+    letter-spacing: -0.03em;
+    color: var(--tinta);
   }
+  .linea { display: block; }
   .apertura__acento {
-    display: block;
+    position: relative;
+    display: inline-block;
     color: var(--malva);
-    font-weight: 460;
+    font-weight: 500;
   }
-  .apertura__bajada {
-    margin-top: 1.5rem;
-    font-size: var(--t-l);
-    line-height: 1.5;
-    max-width: 34rem;
+  .trazo {
+    position: absolute;
+    left: 0;
+    bottom: -0.14em;
+    width: 100%;
+    height: 0.28em;
+    overflow: visible;
   }
-  .apertura__acciones {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
+  .trazo path { fill: none; stroke: var(--rosa-logo); stroke-width: 5; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+  .apertura__bajada { margin-top: 1.75rem; font-size: var(--t-l); line-height: 1.5; max-width: 34rem; }
+  .apertura__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 2rem; }
   .apertura__acciones .boton { flex: 1 1 16rem; }
-  .apertura__datos {
-    margin-top: 1.75rem;
-    display: grid;
-    gap: 0.5rem;
-  }
-  .apertura__sede {
-    display: flex;
-    gap: 0.5rem;
-    align-items: flex-start;
-    font-size: var(--t-s);
-    color: var(--piedra);
-  }
+  .boton--grande { min-height: 3.6rem; font-size: 1.0625rem; }
+  .apertura__datos { margin-top: 1.75rem; display: grid; gap: 0.5rem; }
+  .apertura__sede { display: flex; gap: 0.5rem; align-items: flex-start; font-size: var(--t-s); color: var(--piedra); }
   .apertura__sede :global(svg) { width: 1.2rem; height: 1.2rem; flex: none; margin-top: 0.2rem; }
-  .apertura .onda { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+  .apertura__arbol { width: min(80vw, 22rem); justify-self: center; }
 
   @media (min-width: 60em) {
-    .apertura__rejilla { grid-template-columns: 1.35fr 1fr; align-items: center; gap: 3rem; }
-    .apertura__texto { grid-column: 1; }
-    .apertura__titulo { padding-right: 0; max-width: 10ch; }
+    .apertura__rejilla { grid-template-columns: 1.25fr 1fr; gap: 3rem; }
     .apertura__acciones .boton { flex: 0 0 auto; }
-    .apertura__arbol { width: 100%; max-width: 420px; justify-self: end; margin-top: 0; }
+    .apertura__arbol { width: 100%; max-width: 30rem; justify-self: end; }
   }
 
-  /* Retícula de dos columnas (texto pegado a la izquierda) ------------------ */
-  .seccion--corta { padding-block: calc(var(--seccion) * 0.7); }
+  /* Entrada única del inicio: el titular sube desenfocado y el trazo se dibuja. */
+  @media (prefers-reduced-motion: no-preference) {
+    .linea, .entra { animation: sube 900ms var(--ease-out) both; animation-delay: calc(var(--l) * 110ms); }
+    .trazo path { stroke-dasharray: 1; stroke-dashoffset: 1; animation: traza 900ms var(--ease-in-out) 650ms forwards; }
+  }
+  @keyframes sube { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } }
+  @keyframes traza { to { stroke-dashoffset: 0; } }
+
+  /* 2. ¿Para quién? -------------------------------------------------------- */
+  .para-quien { padding-block: clamp(3rem, 2rem + 4vw, 6rem); background: var(--bruma); }
+  .para-quien__titulo { font-size: var(--t-2xl); max-width: 22ch; color: var(--petroleo); }
+  .para-quien__titulo span { color: var(--teal); }
+  .entradas { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .entrada-publico {
+    position: relative;
+    padding: 1.5rem 1.5rem 1.5rem 3.75rem;
+    background: var(--blanco);
+    border-radius: calc(var(--radio) * 1.4);
+    box-shadow: var(--sombra-suave);
+  }
+  .entrada-publico__hoja { position: absolute; left: 1.4rem; top: 1.85rem; width: 1.3rem; height: 1.3rem; border-radius: 0 65% 0 65%; }
+  .entrada-publico h3 { font-size: var(--t-l); color: var(--tinta); margin-bottom: 0.3rem; }
+  .entrada-publico p { color: var(--piedra); font-size: var(--t-s); }
+  @media (min-width: 48em) { .entradas { grid-template-columns: repeat(3, 1fr); } }
+
+  /* 3. Servicios: mosaico ---------------------------------------------------- */
+  .servicios__cabeza { display: grid; gap: 1rem; margin-bottom: 2.5rem; }
+  .mosaico { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.9rem; }
+  .tesela {
+    --fondo: var(--tinte-verde);
+    --hoja: var(--hoja-verde);
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: clamp(1.5rem, 3vw, 2.25rem);
+    border-radius: calc(var(--radio) * 1.6);
+    background: var(--fondo);
+    min-height: 12rem;
+    transition: transform 260ms var(--ease-out), box-shadow 260ms var(--ease-out);
+  }
+  .tesela--amarillo { --fondo: var(--tinte-amarillo); --hoja: var(--hoja-amarillo); }
+  .tesela--naranja { --fondo: var(--tinte-naranja); --hoja: var(--hoja-naranja); }
+  .tesela--verde { --fondo: var(--tinte-verde); --hoja: var(--hoja-verde); }
+  .tesela--azul { --fondo: var(--tinte-azul); --hoja: var(--hoja-azul); }
+  .tesela--rosa { --fondo: var(--tinte-rosa); --hoja: var(--hoja-rosa); }
+  .tesela--violeta { --fondo: var(--tinte-violeta); --hoja: var(--hoja-violeta); }
+  .tesela__hoja {
+    width: 3.25rem;
+    fill: var(--hoja);
+    transform: rotate(-24deg);
+    transform-origin: 10% 50%;
+    margin-bottom: auto;
+    transition: transform 400ms var(--ease-out);
+  }
+  .tesela__nombre { font-size: var(--t-xl); color: var(--tinta); margin-top: 1.5rem; }
+  .tesela__texto { color: var(--tinta); max-width: 30rem; }
+  @media (hover: hover) {
+    .tesela:hover { transform: translateY(-2px); box-shadow: var(--sombra-suave); }
+    .tesela:hover .tesela__hoja { transform: rotate(-4deg) scale(1.08); }
+  }
+  @media (min-width: 48em) {
+    .mosaico { grid-template-columns: repeat(6, 1fr); }
+    .tesela:nth-child(1) { grid-column: span 4; }
+    .tesela:nth-child(2) { grid-column: span 2; }
+    .tesela:nth-child(3) { grid-column: span 2; }
+    .tesela:nth-child(4) { grid-column: span 4; }
+    .tesela:nth-child(5) { grid-column: span 3; }
+    .tesela:nth-child(6) { grid-column: span 3; }
+  }
+  .contenedor-onda { margin-top: clamp(3rem, 6vw, 5rem); }
+
+  /* 4. La hora completa: banda malva --------------------------------------- */
+  .hora { background: var(--malva); color: #ffffff; padding-block: clamp(4rem, 2.5rem + 6vw, 8rem); }
+  .hora__rejilla { display: grid; gap: 2rem; align-items: center; }
+  .hora__cifra { display: flex; align-items: baseline; gap: 0.25rem; font-family: var(--f-titular); font-variation-settings: 'SOFT' 100; line-height: 0.85; }
+  .hora__num { font-size: clamp(6rem, 3rem + 12vw, 12rem); font-weight: 300; letter-spacing: -0.04em; }
+  .hora__mas { font-size: clamp(3rem, 2rem + 4vw, 5rem); color: #f8d6e5; }
+  .hora__fam { font-size: clamp(1.75rem, 1.2rem + 2vw, 2.75rem); color: #f8d6e5; }
+  .hora__titulo { font-size: var(--t-xl); max-width: 24ch; color: #ffffff; }
+  .hora__texto { margin: 1rem 0 1.75rem; max-width: 36rem; color: #f8eefa; }
+  .hora :global(.boton--claro) { --fg: var(--malva-hondo); }
+  @media (min-width: 60em) { .hora__rejilla { grid-template-columns: auto 1fr; gap: 5rem; } }
+
+  /* Retícula de dos columnas ---------------------------------------------- */
+  .seccion--arriba { padding-top: calc(var(--seccion) * 0.5); }
   .dos-columnas { display: grid; gap: 2.5rem; }
   @media (min-width: 60em) {
     .dos-columnas { grid-template-columns: 5fr 7fr; gap: 4rem; align-items: start; }
     .pegajoso { position: sticky; top: 6.5rem; }
   }
-
-  /* 2. Entradas ------------------------------------------------------------ */
-  .entradas { list-style: none; margin: 0; padding: 0; }
-  .entradas__item { padding-block: 1.25rem; border-top: 1px solid var(--arena); }
-  .entradas__item:last-child { border-bottom: 1px solid var(--arena); }
-  .entradas__item h3 { font-size: var(--t-xl); margin-bottom: 0.35rem; }
-  .entradas__item p { color: var(--piedra); }
-
-  /* 3. Servicios ----------------------------------------------------------- */
-  .servicios { background: var(--lino-hondo); }
-  .servicios__cabeza { display: grid; gap: 1rem; margin-bottom: 3rem; }
-  .servicios__cabeza .antetitulo { margin-bottom: 0; }
-  .servicios__lista {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    display: grid;
-    border-top: 1.5px solid var(--petroleo);
-  }
-  .servicio {
-    display: grid;
-    grid-template-columns: 2.5rem 1fr;
-    column-gap: 0.75rem;
-    padding-block: 1.5rem;
-    border-bottom: 1px solid var(--arena);
-  }
-  .servicio__numero {
-    grid-row: span 2;
-    font-family: var(--f-titular);
-    font-size: var(--t-s);
-    color: var(--piedra);
-    padding-top: 0.45rem;
-    font-variant-numeric: tabular-nums;
-  }
-  .servicio__nombre {
-    display: flex;
-    align-items: center;
-    gap: 0.7rem;
-    font-size: var(--t-xl);
-  }
-  .servicio__texto { margin-top: 0.4rem; color: var(--tinta); max-width: 34rem; }
-  @media (min-width: 48em) {
-    .servicios__lista { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
-    .servicio:nth-child(odd):last-child { grid-column: 1 / -1; }
-  }
-
-  /* 4. La hora completa ---------------------------------------------------- */
-  .hora { background: var(--bruma); padding-block: clamp(3.5rem, 2rem + 6vw, 7rem); }
-  .hora__rejilla { display: grid; gap: 1.5rem; align-items: center; }
-  .hora__cifra {
-    font-family: var(--f-titular);
-    font-variation-settings: 'SOFT' 100;
-    font-weight: 300;
-    font-size: clamp(5rem, 3rem + 10vw, 10rem);
-    line-height: 0.85;
-    color: var(--teal);
-    letter-spacing: -0.04em;
-  }
-  .hora__cifra span {
-    font-family: var(--f-texto);
-    font-size: 1rem;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    margin-left: 0.5rem;
-    color: var(--petroleo);
-  }
-  .hora__titulo { font-size: var(--t-xl); max-width: 24ch; }
-  .hora__texto { margin-top: 1rem; max-width: 36rem; }
-  @media (min-width: 60em) { .hora__rejilla { grid-template-columns: auto 1fr; gap: 4rem; } }
+  .pegajoso .entrada { margin-top: 1.5rem; }
 
   /* 5. Pasos --------------------------------------------------------------- */
-  .pegajoso .entrada { margin-top: 1.5rem; }
-  .pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: paso; }
-  .paso { display: grid; grid-template-columns: 3.25rem 1fr; gap: 1rem; padding-block: 1.25rem; }
-  .paso + .paso { border-top: 1px dashed var(--arena); }
-  .paso__n {
-    display: grid;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    border: 1.5px solid var(--malva);
-    border-radius: 50%;
-    font-family: var(--f-titular);
-    font-size: 1.25rem;
-    color: var(--malva);
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; }
+  .paso { position: relative; display: grid; grid-template-columns: 3.25rem 1fr; gap: 1rem; padding-block: 1.1rem; }
+  .paso:not(:last-child)::before {
+    content: '';
+    position: absolute;
+    left: calc(1.375rem - 1px);
+    top: 3.9rem;
+    bottom: -0.6rem;
+    border-left: 2px dotted var(--arena);
   }
+  .paso__n { display: grid; place-items: center; width: 2.75rem; height: 2.75rem; border-radius: 50%; background: var(--teal); font-family: var(--f-titular); font-size: 1.25rem; color: #ffffff; }
   .paso h3 { font-size: var(--t-l); margin-bottom: 0.3rem; padding-top: 0.45rem; }
 
   /* 6. Equipo -------------------------------------------------------------- */
-  .equipo { border-top: 1px solid rgb(197 174 163 / 0.5); }
-  .equipo__lista { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 2.5rem; }
-  .persona { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.25rem; align-items: start; }
-  .persona__retrato {
-    aspect-ratio: 1;
-    border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
-    background: var(--bruma);
-    display: grid;
-    place-items: center;
-    overflow: hidden;
-    font-family: var(--f-titular);
-    font-size: 1.75rem;
-    color: var(--teal);
-  }
+  .equipo { background: var(--lino-hondo); }
+  .equipo__lista { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 1rem; }
+  .persona { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.25rem; align-items: start; padding: 1.5rem; background: var(--blanco); border-radius: calc(var(--radio) * 1.4); }
+  .persona__retrato { aspect-ratio: 1; border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%; display: grid; place-items: center; overflow: hidden; font-family: var(--f-titular); font-size: 1.75rem; color: var(--tinta); }
+  .persona__retrato--verde { background: var(--tinte-verde); }
+  .persona__retrato--violeta { background: var(--tinte-violeta); }
+  .persona__retrato--azul { background: var(--tinte-azul); }
+  .persona__retrato--naranja { background: var(--tinte-naranja); }
   .persona__retrato img { width: 100%; height: 100%; object-fit: cover; }
   .persona__nombre { font-size: var(--t-l); }
   .persona__rol { color: var(--piedra); font-size: var(--t-s); margin: 0.25rem 0 0.75rem; }
   @media (min-width: 48em) {
-    .equipo__lista { grid-template-columns: 1fr 1fr; gap: 3rem; }
-    .persona { grid-template-columns: 8rem 1fr; gap: 1.5rem; }
+    .equipo__lista { grid-template-columns: 1fr 1fr; gap: 1.25rem; }
+    .persona { grid-template-columns: 7rem 1fr; gap: 1.5rem; padding: 2rem; }
   }
 
-  /* 7. Testimonios --------------------------------------------------------- */
-  .testimonios__caja {
-    display: grid;
-    gap: 1.5rem;
-    padding: clamp(1.75rem, 4vw, 3rem);
-    border: 1px solid var(--arena);
-    border-radius: calc(var(--radio) * 1.5);
-    background: var(--blanco);
-  }
-  .testimonios__vacio { display: grid; gap: 1.25rem; justify-items: start; }
-  @media (min-width: 60em) {
-    .testimonios__caja { grid-template-columns: 1fr 1fr; align-items: end; }
-  }
+  /* 7. Experiencias -------------------------------------------------------- */
+  .experiencias { padding-block: clamp(3rem, 2rem + 4vw, 5rem) 0; }
+  .experiencias__caja { display: grid; gap: 1.5rem; padding: clamp(2rem, 5vw, 3.5rem); border-radius: calc(var(--radio) * 2); background: var(--teal); color: #ffffff; }
+  .experiencias__titulo { color: #ffffff; font-size: var(--t-2xl); max-width: 16ch; }
+  .experiencias__vacio { display: grid; gap: 1.25rem; justify-items: start; color: #eef8f9; }
+  .experiencias :global(.boton--claro) { --fg: var(--teal-hondo); }
+  @media (min-width: 60em) { .experiencias__caja { grid-template-columns: 1.2fr 1fr; align-items: end; } }
 
   /* 8. Preguntas ----------------------------------------------------------- */
-  .preguntas { border-top: 1.5px solid var(--petroleo); }
-  .pregunta { border-bottom: 1px solid var(--arena); }
+  .preguntas { display: grid; gap: 0.6rem; }
+  .pregunta { background: var(--blanco); border-radius: var(--radio); border: 1px solid rgb(197 174 163 / 0.6); transition: border-color 200ms var(--ease-out); }
+  .pregunta[open] { border-color: var(--teal); }
   .pregunta summary {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 1rem;
-    min-height: 3.5rem;
-    padding-block: 1rem;
-    cursor: pointer;
-    list-style: none;
-    font-family: var(--f-titular);
-    font-variation-settings: 'SOFT' 100;
-    font-size: var(--t-l);
-    color: var(--petroleo);
+    display: flex; justify-content: space-between; align-items: center; gap: 1rem;
+    min-height: 3.5rem; padding: 1rem 1.25rem; cursor: pointer; list-style: none;
+    font-family: var(--f-titular); font-variation-settings: 'SOFT' 100; font-size: var(--t-l); color: var(--petroleo);
+    border-radius: var(--radio);
   }
   .pregunta summary::-webkit-details-marker { display: none; }
   .pregunta summary::after {
-    content: '+';
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2rem;
-    height: 2rem;
-    border-radius: 50%;
-    border: 1.5px solid var(--arena);
-    font-family: var(--f-texto);
-    font-size: 1.25rem;
-    color: var(--teal);
-    transition: transform 200ms ease;
+    content: '+'; flex: none; display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%;
+    background: var(--bruma); font-family: var(--f-texto); font-size: 1.25rem; color: var(--teal);
+    transition: transform 240ms var(--ease-out), background-color 240ms var(--ease-out), color 240ms var(--ease-out);
   }
-  .pregunta[open] summary::after { transform: rotate(45deg); }
-  .pregunta p { padding-bottom: 1.25rem; max-width: 36rem; }
+  .pregunta[open] summary::after { transform: rotate(45deg); background: var(--teal); color: #ffffff; }
+  .pregunta__cuerpo { padding: 0 1.25rem 1.25rem; max-width: 38rem; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pregunta[open] .pregunta__cuerpo { animation: abre 300ms var(--ease-out); }
+  }
+  @keyframes abre { from { opacity: 0; transform: translateY(-4px); } }
 
   /* 9. Visítanos ----------------------------------------------------------- */
-  .visitanos {
-    background: var(--petroleo);
-    color: #f2f7f8;
-    padding-block: var(--seccion);
-  }
+  .visitanos { background: var(--petroleo); color: #f2f7f8; padding-block: var(--seccion); }
   .visitanos__rejilla { display: grid; gap: 3rem; }
-  .antetitulo--claro { color: #f0dcf5; }
   .visitanos__titulo { color: var(--blanco); font-size: var(--t-2xl); max-width: 14ch; }
+  .visitanos__titulo span { color: #bfe6ea; }
   .visitanos__direccion { font-style: normal; font-size: var(--t-l); margin: 1.5rem 0 1rem; line-height: 1.45; }
   .visitanos__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
-  .visitanos__sub {
-    font-family: var(--f-texto);
-    font-size: var(--t-xs);
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: #cfe3e7;
-    margin: 0 0 0.75rem;
-  }
+  .visitanos__panel { padding: clamp(1.5rem, 4vw, 2.5rem); border-radius: calc(var(--radio) * 1.6); background: #264f5d; border: 1px solid rgb(255 255 255 / 0.12); }
+  .visitanos__sub { font-family: var(--f-texto); font-size: var(--t-xs); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: #cfe3e7; margin: 0 0 0.75rem; }
   .visitanos__sub:not(:first-child) { margin-top: 2.25rem; }
-  .horario { margin: 1rem 0 0; display: grid; gap: 0; }
-  .horario div {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    flex-wrap: wrap;
-    padding-block: 0.8rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.2);
-  }
+  .horario { margin: 1rem 0 0; display: grid; }
+  .horario div { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 0.8rem; border-bottom: 1px solid rgb(255 255 255 / 0.2); }
   .horario dt { font-weight: 600; }
   .horario dd { margin: 0; font-variant-numeric: tabular-nums; }
   .modalidad { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
   .modalidad :global(svg) { width: 1.25rem; height: 1.25rem; color: #bfe3e8; }
   .visitanos :global(.pendiente) { color: #f3e3f7; border-color: #e2c6ec; background: transparent; }
-  @media (min-width: 60em) { .visitanos__rejilla { grid-template-columns: 1.1fr 1fr; gap: 5rem; } }
+  @media (min-width: 60em) { .visitanos__rejilla { grid-template-columns: 1.1fr 1fr; gap: 5rem; align-items: start; } }
 </style>
