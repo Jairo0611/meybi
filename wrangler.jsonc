@@ -25,7 +25,7 @@
     // Al tener dominio propio, agregarlo aquí separado por coma.
     "HOSTS_PRODUCCION": "meybi.jairobruce-06.workers.dev",
     // Clave PÚBLICA del widget Turnstile (no es secreta). Vacía = formulario apagado en producción.
-    "TURNSTILE_SITE_KEY": "",
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGlDMSE6S13IEWIa",
     "LIMITE_DIARIO_IP": "5",
     // "si" para que el correo de aviso incluya nombre y teléfono.
     "AVISO_CON_CONTACTO": "no"
