@@ -46,9 +46,9 @@ El dominio se paga aparte (no es parte del plan gratuito).
 
 Los QR deben apuntar a la URL con un parámetro de origen, sin cookies:
 
-- Recepción: `https://meybi.pages.dev/?origen=recepcion`
-- Tarjetas: `https://meybi.pages.dev/?origen=tarjetas`
-- Volantes: `https://meybi.pages.dev/?origen=volantes`
+- Recepción: `https://meybi.jairobruce-06.workers.dev/?origen=recepcion`
+- Tarjetas: `https://meybi.jairobruce-06.workers.dev/?origen=tarjetas`
+- Volantes: `https://meybi.jairobruce-06.workers.dev/?origen=volantes`
 
 Para contar visitas por origen se puede activar **Cloudflare Web Analytics** (gratuito, sin cookies)
 cuando el sitio esté publicado.

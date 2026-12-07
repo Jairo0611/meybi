@@ -20,8 +20,8 @@ export type Pendiente = null;
 export const sitio = {
   nombreCorto: 'MEYBI',
   nombre: 'Centro Psicológico MEYBI',
-  /** Dominio definitivo. MEYBI aún no tiene dominio; mientras tanto se usa el de Cloudflare. */
-  url: 'https://meybi.pages.dev',
+  /** Dirección pública. MEYBI aún no tiene dominio propio; mientras tanto se usa la gratuita de Cloudflare. */
+  url: 'https://meybi.jairobruce-06.workers.dev',
   idioma: 'es-PE',
   descripcionSeo:
     'Centro Psicológico MEYBI en San Juan de Lurigancho, Lima. Terapia para niños desde 3 años, adolescentes, adultos, parejas y familias. Atención presencial y virtual.',

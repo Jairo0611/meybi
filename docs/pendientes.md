@@ -20,7 +20,7 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 ## Mejoran la web, sin bloquearla
 - Fotos reales de la fachada, recepción y consultorios (sin pacientes).
 - Logo en vector (SVG). Hoy se usa el PNG con el fondo blanco quitado.
-- Dominio propio (por ejemplo meybi.pe). Mientras tanto: `meybi.pages.dev`.
+- Dominio propio (por ejemplo meybi.pe). Mientras tanto: `meybi.jairobruce-06.workers.dev`.
 - Accesibilidad del local (piso, rampa, estacionamiento).
 - Feriados.
 

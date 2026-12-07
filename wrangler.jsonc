@@ -3,6 +3,9 @@
 {
   "name": "meybi",
   "compatibility_date": "2026-11-01",
+  // Activa la dirección gratuita meybi.jairobruce-06.workers.dev y las vistas previas por rama.
+  "workers_dev": true,
+  "preview_urls": true,
   // Compila la web antes de publicar, aunque el panel no tenga "Build command".
   "build": {
     "command": "npm run build"

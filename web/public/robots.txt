@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://meybi.pages.dev/sitemap-index.xml
+Sitemap: https://meybi.jairobruce-06.workers.dev/sitemap-index.xml
