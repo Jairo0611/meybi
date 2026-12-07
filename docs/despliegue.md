@@ -16,13 +16,15 @@ que necesita:
 - `wrangler.jsonc` (raíz): publica la carpeta `web/dist` como archivos estáticos, con `404.html` para
   páginas inexistentes.
 - `package.json` (raíz): `npm run build` instala y compila la web.
+- `wrangler.jsonc` ejecuta ese `npm run build` antes de publicar, así que el panel funciona aunque
+  **Build command** esté vacío.
 
 En **Settings → Build** del Worker `meybi`, los valores deben ser:
 
 | Campo | Valor |
 |---|---|
 | Root directory | `/` |
-| Build command | `npm run build` |
+| Build command | vacío (o `npm run build`; ambos funcionan) |
 | Deploy command | `npx wrangler deploy` |
 | Variable de entorno | `NODE_VERSION` = `22` |
 | Rama de producción | `main` (las demás ramas generan vistas previas) |

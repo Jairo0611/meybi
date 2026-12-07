@@ -3,6 +3,10 @@
 {
   "name": "meybi",
   "compatibility_date": "2026-11-01",
+  // Compila la web antes de publicar, aunque el panel no tenga "Build command".
+  "build": {
+    "command": "npm run build"
+  },
   "assets": {
     "directory": "./web/dist",
     "not_found_handling": "404-page"
