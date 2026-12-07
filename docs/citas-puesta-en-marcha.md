@@ -58,8 +58,12 @@ funcionando y el botón "Solicitar cita" muestra un aviso con WhatsApp y teléfo
 
 3. Pulsa **Deploy** (o **Save and deploy**).
 
-> Las **vistas previas** de cada rama usan automáticamente la base **dev** y una verificación de
-> prueba. Solo `meybi.jairobruce-06.workers.dev` escribe en **production**.
+> Solo `meybi.jairobruce-06.workers.dev` escribe en **production**.
+
+**Opcional, para probar en las vistas previas de cada rama:** las vistas previas (Previews) no reciben
+los secretos de producción. Si quieres que el formulario funcione en ellas, en el Worker **meybi** abre
+la sección **Previews** → configuración base (*Base configuration*) y agrega como secretos solo
+`DATABASE_URL_DEV` (rama **dev**) e `IP_SALT`. Siempre usan la base **dev** y una verificación de prueba.
 
 ## 5. Crear las tablas (migraciones) desde GitHub
 

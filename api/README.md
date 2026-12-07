@@ -17,8 +17,10 @@ La web estática y esta API corren en **el mismo Worker** (`wrangler.jsonc` en l
   datos, con huella SHA‑256 con sal que se borra a los 30 días). Un mismo teléfono con una solicitud
   "nueva" en las últimas 24 h recibe el mismo código en lugar de crear otra.
 - **CORS restringido:** solo el propio sitio (y `ORIGENES_EXTRA` en local).
-- **Entornos separados por host:** `HOSTS_PRODUCCION` usa `DATABASE_URL`; cualquier otro host
-  (vistas previas, local) usa `DATABASE_URL_DEV` y las claves de prueba de Turnstile.
+- **Entornos separados:** `HOSTS_PRODUCCION` usa `DATABASE_URL`; cualquier otro host (local) usa
+  `DATABASE_URL_DEV` y las claves de prueba de Turnstile. Las vistas previas de Cloudflare (bloque
+  `previews` de `wrangler.jsonc`) no heredan nada de producción: tienen `HOSTS_PRODUCCION` vacío y sus
+  propios secretos en la configuración base de Previews.
 - **Secretos** solo como *secrets* de Cloudflare. Registros sin datos personales.
 
 ## Aviso al administrador

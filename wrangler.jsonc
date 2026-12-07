@@ -36,5 +36,19 @@
   ],
   // Tarea diaria 03:00 hora de Lima (08:00 UTC): borra huellas de IP de más de 30 días.
   "triggers": { "crons": ["0 8 * * *"] },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Vistas previas por rama (Cloudflare Previews): NO heredan nada de producción.
+  // Siempre usan la base de desarrollo y la verificación de prueba (HOSTS_PRODUCCION vacío).
+  // Sus secretos (DATABASE_URL_DEV, IP_SALT) se cargan en Worker meybi → Previews → configuración base.
+  "previews": {
+    "vars": {
+      "HOSTS_PRODUCCION": "",
+      "TURNSTILE_SITE_KEY": "",
+      "LIMITE_DIARIO_IP": "20",
+      "AVISO_CON_CONTACTO": "no"
+    },
+    "ratelimits": [
+      { "name": "LIMITE_SOLICITUDES", "namespace_id": "1002", "simple": { "limit": 10, "period": 60 } }
+    ]
+  }
 }
