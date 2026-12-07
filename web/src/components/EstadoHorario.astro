@@ -32,11 +32,6 @@ const base = horario.dias.map((d) => `${d.etiqueta}, ${d.abre.replace(':00', '')
       texto.textContent = `Abierto ahora · hasta las ${hora(deHoy.cierra)} h`;
       return;
     }
-    // Fines de semana MEYBI atiende, pero sin horario fijo publicado.
-    if (!deHoy && (dia === 0 || dia === 6)) {
-      texto.textContent = 'Fin de semana · coordina tu horario por WhatsApp';
-      return;
-    }
     // Próxima apertura conocida (solo días con horario confirmado).
     for (let i = 0; i < 7; i++) {
       const d = (dia + i) % 7;

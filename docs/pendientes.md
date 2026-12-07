@@ -7,8 +7,6 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 - Biografía corta y foto de **Nelson Brian Juape Cueto**.
 - Especialidad o enfoque de cada profesional (hoy dice "Psicología").
 - Referencia para llegar a la sede (por ejemplo, "a una cuadra de…").
-- Horario de sábado y domingo.
-- Correo de contacto.
 - Texto de privacidad revisado por MEYBI.
 
 ## Redactados como borrador (revisar y aprobar)
@@ -25,6 +23,12 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 - Feriados.
 
 ## Decisiones tomadas
+- Sábado y domingo: mismo horario (9:00 a 20:00) con S/ 5 adicionales; se muestra en la web (Jairo, 7 dic 2026).
+- Correo de contacto: mey0509sa@gmail.com (también recibe los avisos de nuevas citas).
 - No se publican precios ni números de colegiatura (indicación de Jairo, 7 dic 2026).
 - Testimonios: por ahora se enlazan las reseñas de Google. El formulario que envía el comentario por
   correo al administrador para aprobarlo queda para una etapa con backend.
+
+## Formulario de citas (etapa 2)
+- Confirmar las horas de cada franja (hoy: mañana 9–13, tarde 13–17, noche 17–20).
+- Crear cuentas y cargar secretos: ver [citas-puesta-en-marcha.md](citas-puesta-en-marcha.md).

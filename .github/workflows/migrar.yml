@@ -1,0 +1,39 @@
+name: Migrar base de datos
+
+# Se ejecuta a mano: Actions → "Migrar base de datos" → Run workflow → elegir entorno.
+# Usa los secretos del repositorio DATABASE_URL_DEV y DATABASE_URL_PROD (nunca se muestran en el registro).
+on:
+  workflow_dispatch:
+    inputs:
+      entorno:
+        description: 'Base a migrar'
+        required: true
+        type: choice
+        options: [dev, prod]
+      solo_estado:
+        description: 'Solo mostrar qué falta aplicar (no cambia nada)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: migrar-${{ inputs.entorno }}
+
+jobs:
+  migrar:
+    name: Migrar (${{ inputs.entorno }})
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci --ignore-scripts
+      - name: Aplicar migraciones
+        env:
+          MIGRAR_DATABASE_URL: ${{ inputs.entorno == 'prod' && secrets.DATABASE_URL_PROD || secrets.DATABASE_URL_DEV }}
+        run: |
+          if [ -z "$MIGRAR_DATABASE_URL" ]; then echo "Falta el secreto de la base ${{ inputs.entorno }}"; exit 1; fi
+          node db/migrar.mjs ${{ inputs.entorno }} ${{ inputs.solo_estado && '--estado' || '' }}

@@ -11,4 +11,6 @@ export default defineConfig({
   trailingSlash: 'ignore',
   integrations: [sitemap()],
   build: { inlineStylesheets: 'always' },
+  // En local, /api/* lo atiende el Worker (`npm run dev` en la raíz, puerto 8787).
+  vite: { server: { proxy: { '/api': 'http://localhost:8787' } } },
 });

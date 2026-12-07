@@ -1,0 +1,15 @@
+# Copia este archivo como .dev.vars (está en .gitignore y nunca se sube a GitHub).
+# Lo usan `npm run dev` (Worker local) y `npm run db:migrar -- dev`.
+
+# Neon → rama "dev" → Connect → copia la cadena (la que termina en ?sslmode=require).
+DATABASE_URL_DEV="postgresql://usuario:clave@ep-xxxx.sa-east-1.aws.neon.tech/neondb?sslmode=require"
+
+# Sal para la huella anónima de IP (cualquier texto largo al azar).
+IP_SALT="cambia-esto-por-un-texto-largo-al-azar"
+
+# Opcional en local: avisos por correo (Resend).
+# RESEND_API_KEY="re_..."
+# AVISO_CORREO="mey0509sa@gmail.com"
+
+# Si pruebas la web con `npm run dev` dentro de web/ (puerto 4321):
+ORIGENES_EXTRA="http://localhost:4321"

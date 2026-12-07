@@ -1,17 +1,40 @@
-// Cloudflare Workers con archivos estáticos (plan gratuito).
-// El sitio se compila en web/dist; no hay código de servidor.
+// Cloudflare Workers (plan gratuito): la web estática (web/dist) + la API (/api/*) en un solo Worker.
+// Los secretos NUNCA van aquí: se cargan con `npx wrangler secret put NOMBRE` o en el panel
+// (Worker meybi → Settings → Variables and Secrets). Ver docs/citas-puesta-en-marcha.md.
 {
+  "$schema": "node_modules/wrangler/config-schema.json",
   "name": "meybi",
+  "main": "api/src/index.ts",
   "compatibility_date": "2026-11-01",
   // Activa la dirección gratuita meybi.jairobruce-06.workers.dev y las vistas previas por rama.
   "workers_dev": true,
   "preview_urls": true,
-  // Compila la web antes de publicar, aunque el panel no tenga "Build command".
+  // Compila la web e instala la API antes de publicar, aunque el panel no tenga "Build command".
   "build": {
     "command": "npm run build"
   },
   "assets": {
     "directory": "./web/dist",
-    "not_found_handling": "404-page"
-  }
+    "binding": "ASSETS",
+    "not_found_handling": "404-page",
+    // Solo /api/* pasa por el código; el resto se sirve directo como archivo estático.
+    "run_worker_first": ["/api/*"]
+  },
+  "vars": {
+    // Hosts que usan la base de PRODUCCIÓN. Cualquier otro (vistas previas, local) usa la de desarrollo.
+    // Al tener dominio propio, agregarlo aquí separado por coma.
+    "HOSTS_PRODUCCION": "meybi.jairobruce-06.workers.dev",
+    // Clave PÚBLICA del widget Turnstile (no es secreta). Vacía = formulario apagado en producción.
+    "TURNSTILE_SITE_KEY": "",
+    "LIMITE_DIARIO_IP": "5",
+    // "si" para que el correo de aviso incluya nombre y teléfono.
+    "AVISO_CON_CONTACTO": "no"
+  },
+  // Máximo 5 envíos por minuto por IP (además del límite diario en base de datos).
+  "ratelimits": [
+    { "name": "LIMITE_SOLICITUDES", "namespace_id": "1001", "simple": { "limit": 5, "period": 60 } }
+  ],
+  // Tarea diaria 03:00 hora de Lima (08:00 UTC): borra huellas de IP de más de 30 días.
+  "triggers": { "crons": ["0 8 * * *"] },
+  "observability": { "enabled": true }
 }
