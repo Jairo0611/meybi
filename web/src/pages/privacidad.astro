@@ -1,0 +1,23 @@
+---
+import Base from '../layouts/Base.astro';
+import Pendiente from '../components/Pendiente.astro';
+import { sitio, contacto } from '../content/meybi';
+---
+<Base titulo="Privacidad" descripcion="Cómo trata el Centro Psicológico MEYBI los datos de quienes visitan este sitio." inicio={false}>
+  <article class="contenedor seccion legal">
+    <p class="antetitulo">Privacidad</p>
+    <h1>Tus datos en este sitio</h1>
+    <p class="entrada">Este sitio es informativo. No tiene formularios, no pide datos personales ni usa cookies de seguimiento.</p>
+    <h2>Cuando nos escribes o llamas</h2>
+    <p>Si nos contactas por WhatsApp o por teléfono, usamos tus datos solo para responderte y coordinar tu atención. No los compartimos con terceros con fines comerciales.</p>
+    <h2>Responsable</h2>
+    <p>{sitio.nombre}. Contacto: {contacto.telefonoVisible}.</p>
+    <p><Pendiente que="texto de política de privacidad revisado por MEYBI" /></p>
+  </article>
+</Base>
+<style>
+  .legal { max-width: 44rem; }
+  .legal h1 { font-size: var(--t-2xl); margin-bottom: 1.5rem; }
+  .legal h2 { font-size: var(--t-l); margin: 2.5rem 0 0.75rem; }
+  .legal p + p { margin-top: 1rem; }
+</style>

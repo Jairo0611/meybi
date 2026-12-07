@@ -1,0 +1,29 @@
+---
+/**
+ * Marcador visible de dato faltante. Se reemplaza solo editando src/content/meybi.ts.
+ * Es intencionalmente llamativo para que nadie publique la web creyendo que está completa.
+ */
+interface Props { que: string; }
+const { que } = Astro.props;
+---
+<span class="pendiente" data-pendiente={que}><span class="pendiente__etiqueta">Pendiente</span> {que}</span>
+<style>
+  .pendiente {
+    display: inline-flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.4rem;
+    padding: 0.2rem 0.6rem;
+    border: 1.5px dashed var(--malva);
+    border-radius: 0.4rem;
+    background: rgb(123 74 137 / 0.06);
+    color: var(--malva);
+    font: 500 var(--t-xs) / 1.4 var(--f-texto);
+  }
+  .pendiente__etiqueta {
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-size: 0.75rem;
+  }
+</style>

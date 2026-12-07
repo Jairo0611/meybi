@@ -1,0 +1,526 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Onda from '../components/Onda.astro';
+import Icono from '../components/Icono.astro';
+import Pendiente from '../components/Pendiente.astro';
+import EstadoHorario from '../components/EstadoHorario.astro';
+import simbolo from '../assets/marca/logo-simbolo.png';
+import {
+  sitio, presentacion, contacto, sede, horario, servicios, publico, sesion,
+  equipo, primeraConsulta, preguntas, testimonios,
+} from '../content/meybi';
+import { enlaceTelefono, enlaceWhatsapp, enlaceMapa, direccionCompleta } from '../lib/enlaces';
+
+const iniciales = (nombre: string) => nombre.split(' ').filter((_, i, a) => i === 0 || i === a.length - 2).map((p) => p[0]).join('');
+
+// Datos estructurados para buscadores (solo datos reales).
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'Psychologist',
+  name: sitio.nombre,
+  url: sitio.url,
+  image: new URL('/og-meybi.jpg', sitio.url).href,
+  telephone: contacto.telefono,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: sede.direccion,
+    addressLocality: sede.distrito,
+    addressRegion: sede.ciudad,
+    postalCode: sede.codigoPostal,
+    addressCountry: sede.pais,
+  },
+  hasMap: sede.mapa,
+  openingHoursSpecification: horario.dias.map((d) => ({
+    '@type': 'OpeningHoursSpecification',
+    dayOfWeek: d.dias.map((n) => ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][n]),
+    opens: d.abre,
+    closes: d.cierra,
+  })),
+  sameAs: contacto.redes.map((r) => r.url),
+  areaServed: 'Lima',
+  availableLanguage: 'es',
+};
+---
+<Base>
+  <script type="application/ld+json" slot="head" set:html={JSON.stringify(jsonLd)} />
+
+  <!-- 1. Apertura -->
+  <section class="apertura" aria-labelledby="titulo-principal">
+    <div class="contenedor apertura__rejilla">
+      <div class="apertura__texto">
+        <p class="antetitulo">Centro Psicológico · Lima</p>
+        <h1 id="titulo-principal" class="apertura__titulo">
+          {presentacion.frase.replace('por dentro.', '')}<span class="apertura__acento">por dentro.</span>
+        </h1>
+        <p class="apertura__bajada">{presentacion.bajada}</p>
+        <div class="apertura__acciones">
+          <a class="boton" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Solicitar cita por WhatsApp</a>
+          <a class="boton boton--borde" href={enlaceTelefono}><Icono nombre="telefono" /> Llamar al {contacto.telefonoVisible}</a>
+        </div>
+        <div class="apertura__datos">
+          <EstadoHorario />
+          <p class="apertura__sede"><Icono nombre="mapa" /> <span>{sede.direccion}, {sede.distrito} <span class="apertura__virtual">· también en línea</span></span></p>
+        </div>
+      </div>
+      <div class="apertura__arbol" aria-hidden="true">
+        <Image src={simbolo} alt="" widths={[220, 440, 640]} sizes="(min-width: 60em) 420px, 46vw" loading="eager" fetchpriority="high" />
+      </div>
+    </div>
+    <div class="contenedor"><Onda /></div>
+  </section>
+
+  <!-- 2. ¿Para quién? -->
+  <section class="seccion seccion--corta" aria-labelledby="t-para-quien">
+    <div class="contenedor dos-columnas">
+      <div class="revelar">
+        <p class="antetitulo">¿Para quién es?</p>
+        <h2 id="t-para-quien" class="titulo-seccion">Para cada etapa de la vida.</h2>
+      </div>
+      <ul class="entradas revelar">
+        {publico.entradas.map((e) => (
+          <li class="entradas__item">
+            <h3>{e.titulo}</h3>
+            <p>{e.texto}</p>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. Servicios -->
+  <section id="servicios" class="seccion servicios" aria-labelledby="t-servicios">
+    <div class="contenedor">
+      <div class="servicios__cabeza revelar">
+        <p class="antetitulo">Servicios</p>
+        <h2 id="t-servicios" class="titulo-seccion">Lo que trabajamos en consulta</h2>
+        <p class="entrada">El psicólogo te recomendará el enfoque que mejor se ajuste después de conocerte. Todos se ofrecen de forma presencial y virtual.</p>
+      </div>
+      <ol class="servicios__lista">
+        {servicios.map((s, i) => (
+          <li class="servicio revelar" id={`servicio-${s.id}`}>
+            <span class="servicio__numero" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3 class="servicio__nombre"><span class:list={['hoja', `hoja--${s.hoja}`]} aria-hidden="true"></span>{s.nombre}</h3>
+            <p class="servicio__texto">{s.descripcion}</p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4. La hora completa -->
+  <section class="hora" aria-labelledby="t-hora">
+    <div class="contenedor hora__rejilla revelar">
+      <p class="hora__cifra" aria-hidden="true">45<span>min</span></p>
+      <div>
+        <h2 id="t-hora" class="hora__titulo">Cuarenta y cinco minutos contigo. El resto de la hora, con tu familia.</h2>
+        <p class="hora__texto">{sesion.asesoriaFamiliar} Así lo trabajado en consulta también se sostiene en casa.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Primera consulta -->
+  <section id="primera-consulta" class="seccion" aria-labelledby="t-primera">
+    <div class="contenedor dos-columnas">
+      <div class="revelar pegajoso">
+        <p class="antetitulo">Primera consulta</p>
+        <h2 id="t-primera" class="titulo-seccion">Cómo empezamos</h2>
+        <p class="entrada">{presentacion.nosotros}</p>
+      </div>
+      <ol class="pasos">
+        {primeraConsulta.pasos.map((p, i) => (
+          <li class="paso revelar">
+            <span class="paso__n" aria-hidden="true">{i + 1}</span>
+            <div>
+              <h3>{p.titulo}</h3>
+              <p>{p.texto}</p>
+            </div>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6. Equipo -->
+  <section id="equipo" class="seccion equipo" aria-labelledby="t-equipo">
+    <div class="contenedor">
+      <div class="revelar">
+        <p class="antetitulo">Equipo</p>
+        <h2 id="t-equipo" class="titulo-seccion">Quiénes te acompañan</h2>
+      </div>
+      <ul class="equipo__lista">
+        {equipo.map((p) => (
+          <li class="persona revelar">
+            <div class="persona__retrato" aria-hidden="true">
+              {p.foto ? <img src={p.foto} alt="" /> : <span>{iniciales(p.nombre)}</span>}
+            </div>
+            <div class="persona__texto">
+              <h3 class="persona__nombre">{p.nombre}</h3>
+              <p class="persona__rol">{p.especialidad ?? 'Psicología'}</p>
+              {p.bio ? <p>{p.bio}</p> : <Pendiente que="biografía corta y foto" />}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <!-- 7. Testimonios (espacio reservado) -->
+  <section class="seccion seccion--corta testimonios" aria-labelledby="t-testimonios">
+    <div class="contenedor testimonios__caja revelar">
+      <div>
+        <p class="antetitulo">Experiencias</p>
+        <h2 id="t-testimonios" class="titulo-seccion">Lo que cuentan quienes ya vinieron</h2>
+      </div>
+      {testimonios.activos && testimonios.lista.length > 0 ? (
+        <ul>{testimonios.lista.map((t) => <li><blockquote>{t.texto}</blockquote><p>{t.autor}</p></li>)}</ul>
+      ) : (
+        <div class="testimonios__vacio">
+          <p>Lee las reseñas de nuestros pacientes en Google, o deja la tuya.</p>
+          <a class="boton boton--borde" href={sede.resenas} rel="noopener">Ver reseñas en Google <Icono nombre="flecha" /></a>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <!-- 8. Preguntas frecuentes -->
+  <section id="preguntas" class="seccion" aria-labelledby="t-preguntas">
+    <div class="contenedor dos-columnas">
+      <div class="revelar">
+        <p class="antetitulo">Preguntas frecuentes</p>
+        <h2 id="t-preguntas" class="titulo-seccion">Antes de venir</h2>
+      </div>
+      <div class="preguntas revelar">
+        {preguntas.map((p) => (
+          <details class="pregunta">
+            <summary>{p.pregunta}</summary>
+            <p>{p.respuesta}</p>
+          </details>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Visítanos -->
+  <section id="visitanos" class="visitanos" aria-labelledby="t-visitanos">
+    <div class="contenedor visitanos__rejilla">
+      <div class="revelar">
+        <p class="antetitulo antetitulo--claro">Visítanos</p>
+        <h2 id="t-visitanos" class="visitanos__titulo">Te esperamos en San Juan de Lurigancho.</h2>
+        <address class="visitanos__direccion">
+          {sede.direccion}<br />{sede.distrito} {sede.codigoPostal}, {sede.ciudad}
+        </address>
+        {sede.referencia ? <p>{sede.referencia}</p> : <Pendiente que="referencia para llegar" />}
+        <div class="visitanos__acciones">
+          <a class="boton boton--claro" href={enlaceMapa} rel="noopener"><Icono nombre="mapa" /> Cómo llegar</a>
+          <button class="boton boton--fantasma-claro" type="button" data-copiar={direccionCompleta}><Icono nombre="copiar" /> <span data-copiar-texto>Copiar dirección</span></button>
+        </div>
+        <p class="solo-lectores" aria-live="polite" data-copiar-aviso></p>
+      </div>
+      <div class="revelar">
+        <h3 class="visitanos__sub">Horario</h3>
+        <EstadoHorario tono="oscuro" />
+        <dl class="horario">
+          {horario.dias.map((d) => (
+            <div><dt>{d.etiqueta}</dt><dd>{d.abre} a {d.cierra}</dd></div>
+          ))}
+          <div>
+            <dt>{horario.finDeSemana.etiqueta}</dt>
+            <dd>{horario.finDeSemana.abre ? `${horario.finDeSemana.abre} a ${horario.finDeSemana.cierra}` : <Pendiente que="horario de fin de semana" />}</dd>
+          </div>
+        </dl>
+        <h3 class="visitanos__sub">Modalidad</h3>
+        <p class="modalidad"><Icono nombre="mapa" /> Presencial en la sede</p>
+        <p class="modalidad"><Icono nombre="pantalla" /> Virtual, por videollamada</p>
+      </div>
+    </div>
+  </section>
+</Base>
+
+<script>
+  // Copiar dirección con confirmación visible y anunciada a lectores de pantalla.
+  document.querySelectorAll<HTMLButtonElement>('[data-copiar]').forEach((b) => {
+    b.addEventListener('click', async () => {
+      const etiqueta = b.querySelector('[data-copiar-texto]');
+      const aviso = document.querySelector('[data-copiar-aviso]');
+      try {
+        await navigator.clipboard.writeText(b.dataset.copiar || '');
+        if (etiqueta) etiqueta.textContent = 'Copiado';
+        if (aviso) aviso.textContent = 'Dirección copiada';
+        setTimeout(() => { if (etiqueta) etiqueta.textContent = 'Copiar dirección'; }, 2200);
+      } catch {
+        if (etiqueta) etiqueta.textContent = 'No se pudo copiar';
+      }
+    });
+  });
+</script>
+
+<style>
+  /* 1. Apertura ---------------------------------------------------------- */
+  .apertura { padding-top: clamp(2rem, 1rem + 4vw, 5rem); }
+  .apertura__rejilla {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: start;
+    gap: 1rem;
+  }
+  .apertura__texto { grid-column: 1 / -1; grid-row: 1; position: relative; z-index: 1; }
+  /* En el teléfono el símbolo ya está en la cabecera: la frase y los botones van primero. */
+  .apertura__arbol { display: none; }
+  @media (min-width: 40em) {
+    .apertura__arbol { display: block; grid-column: 2; grid-row: 1; width: clamp(8rem, 24vw, 12rem); }
+    .apertura__titulo { padding-right: 10rem; }
+  }
+  .apertura__titulo {
+    font-size: var(--t-3xl);
+    font-weight: 380;
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    max-width: 12ch;
+  }
+  .apertura__acento {
+    display: block;
+    color: var(--malva);
+    font-weight: 460;
+  }
+  .apertura__bajada {
+    margin-top: 1.5rem;
+    font-size: var(--t-l);
+    line-height: 1.5;
+    max-width: 34rem;
+  }
+  .apertura__acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+  .apertura__acciones .boton { flex: 1 1 16rem; }
+  .apertura__datos {
+    margin-top: 1.75rem;
+    display: grid;
+    gap: 0.5rem;
+  }
+  .apertura__sede {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+    font-size: var(--t-s);
+    color: var(--piedra);
+  }
+  .apertura__sede :global(svg) { width: 1.2rem; height: 1.2rem; flex: none; margin-top: 0.2rem; }
+  .apertura .onda { margin-top: clamp(2.5rem, 6vw, 4.5rem); }
+
+  @media (min-width: 60em) {
+    .apertura__rejilla { grid-template-columns: 1.35fr 1fr; align-items: center; gap: 3rem; }
+    .apertura__texto { grid-column: 1; }
+    .apertura__titulo { padding-right: 0; max-width: 10ch; }
+    .apertura__acciones .boton { flex: 0 0 auto; }
+    .apertura__arbol { width: 100%; max-width: 420px; justify-self: end; margin-top: 0; }
+  }
+
+  /* Retícula de dos columnas (texto pegado a la izquierda) ------------------ */
+  .seccion--corta { padding-block: calc(var(--seccion) * 0.7); }
+  .dos-columnas { display: grid; gap: 2.5rem; }
+  @media (min-width: 60em) {
+    .dos-columnas { grid-template-columns: 5fr 7fr; gap: 4rem; align-items: start; }
+    .pegajoso { position: sticky; top: 6.5rem; }
+  }
+
+  /* 2. Entradas ------------------------------------------------------------ */
+  .entradas { list-style: none; margin: 0; padding: 0; }
+  .entradas__item { padding-block: 1.25rem; border-top: 1px solid var(--arena); }
+  .entradas__item:last-child { border-bottom: 1px solid var(--arena); }
+  .entradas__item h3 { font-size: var(--t-xl); margin-bottom: 0.35rem; }
+  .entradas__item p { color: var(--piedra); }
+
+  /* 3. Servicios ----------------------------------------------------------- */
+  .servicios { background: var(--lino-hondo); }
+  .servicios__cabeza { display: grid; gap: 1rem; margin-bottom: 3rem; }
+  .servicios__cabeza .antetitulo { margin-bottom: 0; }
+  .servicios__lista {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    border-top: 1.5px solid var(--petroleo);
+  }
+  .servicio {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 0.75rem;
+    padding-block: 1.5rem;
+    border-bottom: 1px solid var(--arena);
+  }
+  .servicio__numero {
+    grid-row: span 2;
+    font-family: var(--f-titular);
+    font-size: var(--t-s);
+    color: var(--piedra);
+    padding-top: 0.45rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .servicio__nombre {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    font-size: var(--t-xl);
+  }
+  .servicio__texto { margin-top: 0.4rem; color: var(--tinta); max-width: 34rem; }
+  @media (min-width: 48em) {
+    .servicios__lista { grid-template-columns: 1fr 1fr; column-gap: 3rem; }
+    .servicio:nth-child(odd):last-child { grid-column: 1 / -1; }
+  }
+
+  /* 4. La hora completa ---------------------------------------------------- */
+  .hora { background: var(--bruma); padding-block: clamp(3.5rem, 2rem + 6vw, 7rem); }
+  .hora__rejilla { display: grid; gap: 1.5rem; align-items: center; }
+  .hora__cifra {
+    font-family: var(--f-titular);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 300;
+    font-size: clamp(5rem, 3rem + 10vw, 10rem);
+    line-height: 0.85;
+    color: var(--teal);
+    letter-spacing: -0.04em;
+  }
+  .hora__cifra span {
+    font-family: var(--f-texto);
+    font-size: 1rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-left: 0.5rem;
+    color: var(--petroleo);
+  }
+  .hora__titulo { font-size: var(--t-xl); max-width: 24ch; }
+  .hora__texto { margin-top: 1rem; max-width: 36rem; }
+  @media (min-width: 60em) { .hora__rejilla { grid-template-columns: auto 1fr; gap: 4rem; } }
+
+  /* 5. Pasos --------------------------------------------------------------- */
+  .pegajoso .entrada { margin-top: 1.5rem; }
+  .pasos { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; counter-reset: paso; }
+  .paso { display: grid; grid-template-columns: 3.25rem 1fr; gap: 1rem; padding-block: 1.25rem; }
+  .paso + .paso { border-top: 1px dashed var(--arena); }
+  .paso__n {
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border: 1.5px solid var(--malva);
+    border-radius: 50%;
+    font-family: var(--f-titular);
+    font-size: 1.25rem;
+    color: var(--malva);
+  }
+  .paso h3 { font-size: var(--t-l); margin-bottom: 0.3rem; padding-top: 0.45rem; }
+
+  /* 6. Equipo -------------------------------------------------------------- */
+  .equipo { border-top: 1px solid rgb(197 174 163 / 0.5); }
+  .equipo__lista { list-style: none; margin: 2.5rem 0 0; padding: 0; display: grid; gap: 2.5rem; }
+  .persona { display: grid; grid-template-columns: 5.5rem 1fr; gap: 1.25rem; align-items: start; }
+  .persona__retrato {
+    aspect-ratio: 1;
+    border-radius: 46% 54% 50% 50% / 55% 45% 55% 45%;
+    background: var(--bruma);
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    font-family: var(--f-titular);
+    font-size: 1.75rem;
+    color: var(--teal);
+  }
+  .persona__retrato img { width: 100%; height: 100%; object-fit: cover; }
+  .persona__nombre { font-size: var(--t-l); }
+  .persona__rol { color: var(--piedra); font-size: var(--t-s); margin: 0.25rem 0 0.75rem; }
+  @media (min-width: 48em) {
+    .equipo__lista { grid-template-columns: 1fr 1fr; gap: 3rem; }
+    .persona { grid-template-columns: 8rem 1fr; gap: 1.5rem; }
+  }
+
+  /* 7. Testimonios --------------------------------------------------------- */
+  .testimonios__caja {
+    display: grid;
+    gap: 1.5rem;
+    padding: clamp(1.75rem, 4vw, 3rem);
+    border: 1px solid var(--arena);
+    border-radius: calc(var(--radio) * 1.5);
+    background: var(--blanco);
+  }
+  .testimonios__vacio { display: grid; gap: 1.25rem; justify-items: start; }
+  @media (min-width: 60em) {
+    .testimonios__caja { grid-template-columns: 1fr 1fr; align-items: end; }
+  }
+
+  /* 8. Preguntas ----------------------------------------------------------- */
+  .preguntas { border-top: 1.5px solid var(--petroleo); }
+  .pregunta { border-bottom: 1px solid var(--arena); }
+  .pregunta summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    min-height: 3.5rem;
+    padding-block: 1rem;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--f-titular);
+    font-variation-settings: 'SOFT' 100;
+    font-size: var(--t-l);
+    color: var(--petroleo);
+  }
+  .pregunta summary::-webkit-details-marker { display: none; }
+  .pregunta summary::after {
+    content: '+';
+    flex: none;
+    display: grid;
+    place-items: center;
+    width: 2rem;
+    height: 2rem;
+    border-radius: 50%;
+    border: 1.5px solid var(--arena);
+    font-family: var(--f-texto);
+    font-size: 1.25rem;
+    color: var(--teal);
+    transition: transform 200ms ease;
+  }
+  .pregunta[open] summary::after { transform: rotate(45deg); }
+  .pregunta p { padding-bottom: 1.25rem; max-width: 36rem; }
+
+  /* 9. Visítanos ----------------------------------------------------------- */
+  .visitanos {
+    background: var(--petroleo);
+    color: #f2f7f8;
+    padding-block: var(--seccion);
+  }
+  .visitanos__rejilla { display: grid; gap: 3rem; }
+  .antetitulo--claro { color: #f0dcf5; }
+  .visitanos__titulo { color: var(--blanco); font-size: var(--t-2xl); max-width: 14ch; }
+  .visitanos__direccion { font-style: normal; font-size: var(--t-l); margin: 1.5rem 0 1rem; line-height: 1.45; }
+  .visitanos__acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.75rem; }
+  .visitanos__sub {
+    font-family: var(--f-texto);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #cfe3e7;
+    margin: 0 0 0.75rem;
+  }
+  .visitanos__sub:not(:first-child) { margin-top: 2.25rem; }
+  .horario { margin: 1rem 0 0; display: grid; gap: 0; }
+  .horario div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    flex-wrap: wrap;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.2);
+  }
+  .horario dt { font-weight: 600; }
+  .horario dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .modalidad { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
+  .modalidad :global(svg) { width: 1.25rem; height: 1.25rem; color: #bfe3e8; }
+  .visitanos :global(.pendiente) { color: #f3e3f7; border-color: #e2c6ec; background: transparent; }
+  @media (min-width: 60em) { .visitanos__rejilla { grid-template-columns: 1.1fr 1fr; gap: 5rem; } }
+</style>

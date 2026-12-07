@@ -1,0 +1,157 @@
+---
+import { Image } from 'astro:assets';
+import simbolo from '../assets/marca/logo-simbolo.png';
+import Icono from './Icono.astro';
+import { navegacion, enlaceWhatsapp, enlaceTelefono } from '../lib/enlaces';
+import { contacto } from '../content/meybi';
+interface Props { inicio?: boolean; }
+const { inicio = true } = Astro.props;
+const href = (id: string) => (inicio ? `#${id}` : `/#${id}`);
+---
+<header class="cabecera">
+  <div class="contenedor cabecera__fila">
+    <a class="marca" href="/">
+      <Image src={simbolo} alt="" width={44} height={40} widths={[44, 88]} sizes="44px" loading="eager" fetchpriority="high" class="marca__simbolo" />
+      <span class="marca__texto">
+        <span class="marca__pre">Centro Psicológico</span>{" "}
+        <span class="marca__nombre">MEYBI</span>
+      </span>
+    </a>
+
+    <nav class="nav-escritorio" aria-label="Principal">
+      <ul>
+        {navegacion.map((n) => <li><a class="enlace-nav" href={href(n.id)}>{n.texto}</a></li>)}
+      </ul>
+    </nav>
+
+    <a class="boton cabecera__cta" href={enlaceWhatsapp} rel="noopener">Solicitar cita</a>
+
+    <button class="cabecera__menu" type="button" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
+      <Icono nombre="menu" /> Menú
+    </button>
+  </div>
+</header>
+
+<dialog id="menu-movil" class="menu" aria-label="Menú">
+  <div class="menu__cabeza">
+    <span class="marca__nombre">MEYBI</span>
+    <button class="cabecera__menu" type="button" data-cerrar-menu><Icono nombre="cerrar" /> Cerrar</button>
+  </div>
+  <nav aria-label="Menú principal">
+    <ul class="menu__lista">
+      {navegacion.map((n) => <li><a href={href(n.id)} data-cerrar-menu>{n.texto}</a></li>)}
+    </ul>
+  </nav>
+  <div class="menu__acciones">
+    <a class="boton" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> WhatsApp</a>
+    <a class="boton boton--borde" href={enlaceTelefono}><Icono nombre="telefono" /> {contacto.telefonoVisible}</a>
+  </div>
+</dialog>
+
+<script>
+  const menu = document.getElementById('menu-movil') as HTMLDialogElement | null;
+  document.querySelectorAll('[data-abrir-menu]').forEach((b) => b.addEventListener('click', () => menu?.showModal()));
+  menu?.querySelectorAll('[data-cerrar-menu]').forEach((b) => b.addEventListener('click', () => menu.close()));
+  menu?.addEventListener('click', (e) => { if (e.target === menu) menu.close(); });
+</script>
+
+<style>
+  .cabecera {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: rgb(248 243 236 / 0.92);
+    backdrop-filter: saturate(1.2) blur(10px);
+    border-bottom: 1px solid rgb(197 174 163 / 0.45);
+  }
+  .cabecera__fila {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    min-height: 4rem;
+  }
+  .marca {
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    text-decoration: none;
+    margin-right: auto;
+    padding-block: 0.25rem;
+  }
+  .marca__simbolo { width: 44px; height: auto; }
+  .marca__texto { display: grid; line-height: 1; }
+  .marca__pre {
+    font-size: 0.75rem;
+    letter-spacing: 0.06em;
+    color: var(--piedra);
+  }
+  .marca__nombre {
+    font-family: var(--f-titular);
+    font-variation-settings: 'SOFT' 100;
+    font-weight: 500;
+    font-size: 1.45rem;
+    letter-spacing: 0.14em;
+    color: var(--malva);
+  }
+  .nav-escritorio { display: none; }
+  .cabecera__cta { display: none; }
+  .cabecera__menu {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 3rem;
+    padding: 0.5rem 0.9rem;
+    border: 1.5px solid var(--arena);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--tinta);
+    font: 700 var(--t-s) / 1 var(--f-texto);
+    cursor: pointer;
+  }
+  .cabecera__menu :global(svg) { width: 1.2rem; height: 1.2rem; }
+
+  @media (min-width: 60em) {
+    .nav-escritorio { display: block; }
+    .nav-escritorio ul { display: flex; gap: 1.75rem; list-style: none; margin: 0; padding: 0; }
+    .enlace-nav {
+      color: var(--tinta);
+      text-decoration: none;
+      font-size: var(--t-s);
+      font-weight: 500;
+      padding-block: 0.5rem;
+      background: linear-gradient(var(--teal) 0 0) 0 100% / 0 2px no-repeat;
+      transition: background-size 220ms ease;
+    }
+    .enlace-nav:hover, .enlace-nav:focus-visible { background-size: 100% 2px; color: var(--tinta); }
+    .cabecera__cta { display: inline-flex; min-height: 2.9rem; }
+    .cabecera__menu { display: none; }
+  }
+
+  .menu {
+    width: 100%;
+    max-width: 100%;
+    height: 100%;
+    max-height: 100%;
+    margin: 0;
+    padding: var(--borde);
+    border: 0;
+    background: var(--lino);
+    color: var(--tinta);
+  }
+  .menu::backdrop { background: rgb(30 54 64 / 0.4); }
+  .menu[open] { display: flex; flex-direction: column; }
+  .menu__cabeza { display: flex; justify-content: space-between; align-items: center; }
+  .menu__lista { list-style: none; margin: 2.5rem 0; padding: 0; display: grid; gap: 0.25rem; }
+  .menu__lista a {
+    display: block;
+    padding: 0.6rem 0;
+    font-family: var(--f-titular);
+    font-variation-settings: 'SOFT' 100;
+    font-size: 2.25rem;
+    line-height: 1.1;
+    color: var(--petroleo);
+    text-decoration: none;
+    border-bottom: 1px solid rgb(197 174 163 / 0.5);
+  }
+  .menu__acciones { margin-top: auto; display: grid; gap: 0.75rem; }
+</style>

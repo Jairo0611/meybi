@@ -1,0 +1,62 @@
+---
+import Icono from './Icono.astro';
+import { enlaceTelefono, enlaceWhatsapp, enlaceMapa } from '../lib/enlaces';
+---
+<nav class="barra" aria-label="Acciones rápidas" data-barra>
+  <a href={enlaceTelefono}><Icono nombre="telefono" /><span>Llamar</span></a>
+  <a href={enlaceWhatsapp} rel="noopener" class="barra__principal"><Icono nombre="chat" /><span>WhatsApp</span></a>
+  <a href={enlaceMapa} rel="noopener"><Icono nombre="mapa" /><span>Cómo llegar</span></a>
+</nav>
+
+<script>
+  // Se oculta al bajar y reaparece al subir, para no tapar la lectura.
+  const barra = document.querySelector<HTMLElement>('[data-barra]');
+  let ultimo = window.scrollY;
+  let pendiente = false;
+  window.addEventListener('scroll', () => {
+    if (pendiente || !barra) return;
+    pendiente = true;
+    requestAnimationFrame(() => {
+      const y = window.scrollY;
+      const bajando = y > ultimo && y > 240;
+      barra.classList.toggle('barra--oculta', bajando);
+      ultimo = y;
+      pendiente = false;
+    });
+  }, { passive: true });
+</script>
+
+<style>
+  .barra {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 30;
+    display: grid;
+    grid-template-columns: 1fr 1.25fr 1fr;
+    gap: 0.5rem;
+    padding: 0.6rem max(0.75rem, env(safe-area-inset-left)) calc(0.6rem + env(safe-area-inset-bottom));
+    background: rgb(248 243 236 / 0.96);
+    backdrop-filter: blur(10px);
+    border-top: 1px solid rgb(197 174 163 / 0.6);
+    transition: transform 260ms ease;
+  }
+  .barra--oculta { transform: translateY(110%); }
+  .barra a {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.15rem;
+    min-height: 3.25rem;
+    border-radius: 0.8rem;
+    color: var(--petroleo);
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+  .barra a:active { background: var(--bruma); }
+  .barra :global(svg) { width: 1.4rem; height: 1.4rem; }
+  .barra__principal { background: var(--teal); color: var(--blanco) !important; }
+  .barra__principal:active { background: var(--teal-hondo) !important; }
+  @media (min-width: 60em) { .barra { display: none; } }
+</style>

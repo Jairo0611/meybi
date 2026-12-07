@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://meybi.pages.dev/sitemap-index.xml
