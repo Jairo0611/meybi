@@ -1,35 +1,43 @@
-# Despliegue en Cloudflare Pages (plan gratuito)
+# Despliegue en Cloudflare (plan gratuito)
 
 El sitio es estático: `npm run build` produce `web/dist/`, que se puede servir desde cualquier hosting
-estático. Elegimos **Cloudflare Pages** porque su plan gratuito alcanza de sobra para MEYBI
-(500 compilaciones al mes, ancho de banda de archivos estáticos sin cargo, HTTPS automático y
+estático. Elegimos **Cloudflare** porque su plan gratuito alcanza de sobra para MEYBI
+(compilaciones mensuales incluidas, ancho de banda de archivos estáticos sin cargo, HTTPS automático y
 vista previa por cada pull request). Fuente: <https://developers.cloudflare.com/pages/platform/limits/>.
 
 > El sitio **no depende de Claude**. Una vez publicado vive en Cloudflare y en GitHub; si se deja de
 > usar Claude, la web sigue funcionando igual.
 
-## Conectar el repositorio (una sola vez, ~5 minutos)
+## Configuración actual: Cloudflare Workers con archivos estáticos
 
-1. Crear una cuenta gratuita en <https://dash.cloudflare.com/sign-up>.
-2. Ir a **Workers & Pages → Create → Pages → Connect to Git** y autorizar GitHub.
-3. Elegir el repositorio `Jairo0611/meybi`.
-4. Configuración de compilación:
-   - **Framework preset:** Astro
-   - **Root directory:** `web`
-   - **Build command:** `npm run build`
-   - **Build output directory:** `dist`
-   - Variable de entorno: `NODE_VERSION` = `22`
-5. Guardar. La rama de producción es `main`.
+El proyecto `meybi` se creó en Cloudflare como **Worker** conectado a GitHub. El repositorio ya trae lo
+que necesita:
 
-Resultado: cada fusión a `main` publica en `https://<proyecto>.pages.dev` y cada pull request recibe su
-propia URL de vista previa para revisarla desde el celular.
+- `wrangler.jsonc` (raíz): publica la carpeta `web/dist` como archivos estáticos, con `404.html` para
+  páginas inexistentes.
+- `package.json` (raíz): `npm run build` instala y compila la web.
 
-Si el nombre `meybi` está libre, la URL será `https://meybi.pages.dev`. Si Cloudflare asigna otro
-nombre, actualizar `sitio.url` en `web/src/content/meybi.ts` y la línea `Sitemap` de `web/public/robots.txt`.
+En **Settings → Build** del Worker `meybi`, los valores deben ser:
+
+| Campo | Valor |
+|---|---|
+| Root directory | `/` |
+| Build command | `npm run build` |
+| Deploy command | `npx wrangler deploy` |
+| Variable de entorno | `NODE_VERSION` = `22` |
+| Rama de producción | `main` (las demás ramas generan vistas previas) |
+
+La URL queda en `https://meybi.<tu-subdominio>.workers.dev`. Cuando se conozca, actualizar `sitio.url`
+en `web/src/content/meybi.ts` y la línea `Sitemap` de `web/public/robots.txt`.
+
+## Alternativa: Cloudflare Pages
+
+Si se prefiere un proyecto de Pages: **Workers & Pages → Create → Pages → Connect to Git**, con
+directorio raíz `web`, comando `npm run build` y salida `dist`.
 
 ## Dominio propio (cuando exista)
 
-En el proyecto de Pages: **Custom domains → Set up a custom domain**. Después, cambiar `sitio.url`.
+En el Worker `meybi`: **Settings → Domains & Routes → Add → Custom domain**. Después, cambiar `sitio.url`.
 El dominio se paga aparte (no es parte del plan gratuito).
 
 ## Códigos QR

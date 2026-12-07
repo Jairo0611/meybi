@@ -31,7 +31,7 @@ Requiere Node 22 o superior.
 
 ## Publicación
 
-Ver [docs/despliegue.md](docs/despliegue.md). Resumen: Cloudflare Pages (plan gratuito) conectado a este
+Ver [docs/despliegue.md](docs/despliegue.md). Resumen: Cloudflare Workers con archivos estáticos (plan gratuito), conectado a este
 repositorio; cada fusión a `main` publica el sitio y cada pull request genera una URL de vista previa.
 
 ## Decisiones técnicas

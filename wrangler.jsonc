@@ -1,0 +1,10 @@
+// Cloudflare Workers con archivos estáticos (plan gratuito).
+// El sitio se compila en web/dist; no hay código de servidor.
+{
+  "name": "meybi",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./web/dist",
+    "not_found_handling": "404-page"
+  }
+}
