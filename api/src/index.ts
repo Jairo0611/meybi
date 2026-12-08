@@ -74,7 +74,17 @@ async function manejarApi(request: Request, env: Entorno, ctx: ExecutionContext)
   }
 
   const cfg = configuracion(url, env);
-  const disponible = formularioActivo && Boolean(cfg.baseDatos && cfg.turnstile.siteKey && cfg.turnstile.secret);
+  // Si una clave está mal cargada (por ejemplo, solo la contraseña en lugar de la cadena completa,
+  // o la clave pública de Turnstile en lugar de la secreta), el formulario se apaga y la web
+  // ofrece WhatsApp, en lugar de fallar en cada envío.
+  const disponible =
+    formularioActivo &&
+    /^postgres(ql)?:\/\//.test(cfg.baseDatos ?? '') &&
+    Boolean(cfg.turnstile.siteKey && cfg.turnstile.secret) &&
+    cfg.turnstile.secret !== cfg.turnstile.siteKey;
+  if (!disponible && formularioActivo && url.pathname === '/api/citas/config') {
+    console.warn('Formulario de citas apagado: revisar DATABASE_URL / TURNSTILE_SECRET / TURNSTILE_SITE_KEY.');
+  }
 
   if (url.pathname === '/api/citas/config' && request.method === 'GET') {
     return json({ disponible, turnstileSiteKey: disponible ? cfg.turnstile.siteKey : null }, 200, origen);
