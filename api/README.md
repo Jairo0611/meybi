@@ -43,6 +43,7 @@ TEST_DATABASE_URL=postgresql://… npm test  # además, contra un PostgreSQL rea
 
 ## Etapas siguientes (aún no implementadas)
 
-- Backoffice con login y roles (recepción, administración) para gestionar estados.
+El Backoffice (etapa 3) está en [`backoffice/`](../backoffice/README.md), en un Worker aparte.
+
 - Pagos Izipay: el token de sesión se genera solo aquí y un pago solo pasa a `pagado` con IPN
   verificado o consulta a la API de Izipay.

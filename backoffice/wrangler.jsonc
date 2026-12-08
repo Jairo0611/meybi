@@ -1,0 +1,41 @@
+// Backoffice de MEYBI: un Worker APARTE de la web pública, con ingreso propio (correo + contraseña).
+// Dirección: https://meybi-backoffice.jairobruce-06.workers.dev
+// Los secretos NUNCA van aquí: se cargan en Worker meybi-backoffice → Settings → Variables and Secrets.
+// Ver docs/backoffice-puesta-en-marcha.md.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "meybi-backoffice",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "preview_urls": true,
+  "build": {
+    "command": "npm ci"
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    // TODO pasa por el código: la aplicación no se entrega sin una sesión válida.
+    "run_worker_first": true
+  },
+  "vars": {
+    // "produccion" usa DATABASE_URL; cualquier otro valor usa DATABASE_URL_DEV.
+    "ENTORNO": "produccion"
+  },
+  // Máximo 10 intentos de ingreso por minuto por IP (además del bloqueo tras 5 fallos por correo).
+  "ratelimits": [
+    { "name": "LIMITE_INGRESO", "namespace_id": "2001", "simple": { "limit": 10, "period": 60 } }
+  ],
+  // Limpieza diaria 03:30 hora de Lima: sesiones vencidas e intentos de ingreso antiguos.
+  "triggers": { "crons": ["30 8 * * *"] },
+  "observability": { "enabled": true },
+  // Vistas previas por rama: siempre contra la base de desarrollo.
+  "previews": {
+    "vars": {
+      "ENTORNO": "desarrollo"
+    },
+    "ratelimits": [
+      { "name": "LIMITE_INGRESO", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } }
+    ]
+  }
+}

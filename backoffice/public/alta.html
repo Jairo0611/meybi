@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Cuenta inicial · Backoffice MEYBI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilos.css">
+  <script type="module" src="/alta.js"></script>
+</head>
+<body class="ingreso">
+  <main class="tarjeta-ingreso">
+    <div class="marca"><img src="/favicon.svg" alt="" width="32" height="32"><span>MEYBI <small>Backoffice</small></span></div>
+    <div>
+      <h1>Cuenta de administración</h1>
+      <p class="suave">Se usa una sola vez, para crear la primera cuenta. Después, las demás cuentas se crean desde el Backoffice.</p>
+    </div>
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="codigo">Código de alta</label>
+        <input id="codigo" name="codigo" type="password" autocomplete="off" required aria-describedby="ayuda-codigo">
+        <p class="ayuda" id="ayuda-codigo">Es el texto que guardaste en Cloudflare como CODIGO_ALTA_INICIAL.</p>
+      </div>
+      <div class="campo">
+        <label for="nombre">Tu nombre</label>
+        <input id="nombre" name="nombre" autocomplete="name" required>
+      </div>
+      <div class="campo">
+        <label for="correo">Tu correo</label>
+        <input id="correo" name="correo" type="email" autocomplete="username" inputmode="email" required>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="new-password" minlength="12" required aria-describedby="ayuda">
+        <p class="ayuda" id="ayuda">Mínimo 12 caracteres. Mejor una frase de varias palabras.</p>
+      </div>
+      <p class="aviso error" id="mensaje" role="alert" hidden></p>
+      <button class="boton" type="submit">Crear cuenta e ingresar</button>
+    </form>
+  </main>
+</body>
+</html>
