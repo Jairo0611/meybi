@@ -5,8 +5,10 @@
   "scripts": {
     "build": "npm ci --prefix api && npm ci --prefix web && npm run build --prefix web",
     "dev": "wrangler dev",
-    "test": "npm test --prefix api && npm test --prefix backoffice",
-    "check": "npm run check --prefix api && npm run check --prefix backoffice",
+    "test": "npm test --prefix api",
+    "check": "npm run check --prefix api",
+    "test:backoffice": "npm test --prefix backoffice",
+    "check:backoffice": "npm run check --prefix backoffice",
     "db:migrar": "node db/migrar.mjs"
   },
   "devDependencies": {
