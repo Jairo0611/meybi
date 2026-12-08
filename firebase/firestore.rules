@@ -1,0 +1,13 @@
+// Reglas de Firestore del proyecto control-gastos-app-2464e (caja de MEYBI y COES).
+//
+// Desde la etapa 3, la caja se usa SOLO desde el Backoffice, que entra con una cuenta de servicio
+// (las cuentas de servicio no pasan por estas reglas). Ningún navegador puede leer ni escribir directo.
+// Se pegan en: Firebase → Firestore Database → Reglas → Publicar. Ver docs/caja-puesta-en-marcha.md.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

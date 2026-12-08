@@ -10,6 +10,7 @@ Puesta en marcha: [docs/backoffice-puesta-en-marcha.md](../docs/backoffice-puest
 | `src/autenticacion.ts` | Ingreso, alta inicial, enlaces para crear contraseña, cookie de sesión |
 | `src/claves.ts` | Hash de contraseñas (PBKDF2 + pimienta), tokens, reglas de contraseña |
 | `src/rutas.ts` | API: solicitudes, cambio de estado, usuarios, auditoría, permisos por rol |
+| `src/caja.ts`, `src/firestore.ts` | Caja: misma colección de Firebase, por REST con cuenta de servicio desde el Worker |
 | `src/repositorio.ts` | Consultas SQL (parametrizadas; escrituras con su fila de auditoría en la misma transacción) |
 | `public/` | Pantallas en HTML + JS sin compilación. Todo el texto se inserta con `textContent` |
 | `test/` | Pruebas unitarias y recorrido completo contra PostgreSQL real |
@@ -26,7 +27,10 @@ TEST_DATABASE_URL=postgresql://… npx tsx test/servidor-local.ts
 
 El código de alta local es `codigo-local-de-alta` (solo en `test/servidor-local.ts`).
 
-## Integración futura con Caja
+## Caja
 
-El menú tiene el lugar "Caja · pronto". La caja actual (Firebase Firestore) no se toca; se integrará como
-segundo módulo detrás del mismo ingreso cuando se decida el camino.
+Módulo para administración. Lee y escribe la colección `caja-psicología` del proyecto Firebase
+`control-gastos-app-2464e` con los mismos campos que la caja original, más `montoCentimos`, `creadoPor` y
+`creadoEn`. El Worker usa una cuenta de servicio (secreto `FIREBASE_CUENTA_SERVICIO`); el navegador no
+habla con Firebase. En vistas previas y local la caja está apagada (el servidor local usa una caja falsa en
+memoria). Guía: [docs/caja-puesta-en-marcha.md](../docs/caja-puesta-en-marcha.md).

@@ -332,6 +332,11 @@ export function repositorioBackoffice(db: Ejecutor) {
       return filas.length === 1;
     },
 
+    /** Fila de auditoría suelta (por ejemplo, acciones sobre la caja de Firebase). */
+    async auditar(actor: Actor, accion: string, entidad: string, entidadId: string | null, detalle: unknown) {
+      await db.consultar(auditar(actor, accion, entidad, entidadId, detalle));
+    },
+
     async contarAdminsActivos(): Promise<number> {
       const [f] = await db.consultar(q(`SELECT count(*)::int AS n FROM usuario_backoffice WHERE rol = 'administracion' AND activo`));
       return (f?.n as number) ?? 0;

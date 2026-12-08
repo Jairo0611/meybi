@@ -8,10 +8,19 @@ import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { crearWorker } from '../src/index';
 import { ejecutorPg } from './pg';
+import { firestoreEnMemoria } from './cajaFalsa';
 
 const url = process.env.TEST_DATABASE_URL!;
 const db = ejecutorPg(url);
-const worker = crearWorker(() => db);
+// Caja de ejemplo en memoria (nunca toca el Firebase real).
+const mes = new Date().toISOString().slice(0, 7);
+const caja = firestoreEnMemoria([
+  { id: 'a1', sede: 'MEYBI', tipo: 'ingreso', fecha: `${mes}-02`, mesRef: mes, descripcion: 'Sesión individual', categoria: 'Actividad de empresa', metodo: 'yape', monto: 80, fechaCreacion: '02/12 10:15' },
+  { id: 'a2', sede: 'MEYBI', tipo: 'ingreso', fecha: `${mes}-03`, mesRef: mes, descripcion: 'Terapia de pareja', categoria: 'Actividad de empresa', metodo: 'efectivo', monto: 120.5, fechaCreacion: '03/12 17:40' },
+  { id: 'a3', sede: 'COES', tipo: 'egreso', fecha: `${mes}-05`, mesRef: mes, descripcion: 'Alquiler del local', categoria: 'Gasto de alquiler', metodo: 'transferencia', monto: 900, fechaCreacion: '05/12 09:00' },
+  { id: 'a4', sede: 'COES', tipo: 'ingreso', fecha: `${mes}-06`, mesRef: mes, descripcion: '<img src=x onerror=alert(1)>', categoria: 'Actividad de empresa', metodo: 'plin', monto: 0.1, fechaCreacion: '06/12 11:00' },
+]);
+const worker = crearWorker(() => db, () => caja.cliente);
 const tipos: Record<string, string> = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.txt': 'text/plain' };
 const publico = path.resolve(import.meta.dirname, '../public');
 

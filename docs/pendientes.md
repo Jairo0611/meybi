@@ -34,4 +34,4 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 ## Backoffice (etapa 3)
 - Crear el Worker `meybi-backoffice`, cargar sus secretos y crear las cuentas: ver
   [backoffice-puesta-en-marcha.md](backoffice-puesta-en-marcha.md).
-- Decidir cómo se integra el módulo de caja (hoy en Firebase) como segundo módulo.
+- Conectar la Caja (Firebase) y retirar la caja de Netlify: ver [caja-puesta-en-marcha.md](caja-puesta-en-marcha.md).
