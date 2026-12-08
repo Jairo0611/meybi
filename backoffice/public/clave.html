@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Crear contraseña · Backoffice MEYBI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilos.css">
+  <script type="module" src="/clave.js"></script>
+</head>
+<body class="ingreso">
+  <main class="tarjeta-ingreso">
+    <div class="marca"><img src="/favicon.svg" alt="" width="32" height="32"><span>MEYBI <small>Backoffice</small></span></div>
+    <div>
+      <h1>Crea tu contraseña</h1>
+      <p id="saludo" class="suave">Revisando el enlace…</p>
+    </div>
+    <form id="formulario" novalidate hidden>
+      <input type="email" name="correo" autocomplete="username" hidden>
+      <div class="campo">
+        <label for="clave">Contraseña nueva</label>
+        <input id="clave" name="clave" type="password" autocomplete="new-password" minlength="12" required aria-describedby="ayuda">
+        <p class="ayuda" id="ayuda">Mínimo 12 caracteres. Una frase de varias palabras es fácil de recordar, por ejemplo "cafe con pan en la mañana".</p>
+      </div>
+      <div class="campo">
+        <label for="repetir">Repite la contraseña</label>
+        <input id="repetir" name="repetir" type="password" autocomplete="new-password" required>
+      </div>
+      <button class="boton" type="submit">Guardar contraseña</button>
+    </form>
+    <p class="aviso error" id="mensaje" role="alert" hidden></p>
+  </main>
+</body>
+</html>

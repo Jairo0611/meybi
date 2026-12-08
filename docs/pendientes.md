@@ -30,3 +30,8 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 ## Formulario de citas (etapa 2)
 - Confirmar las horas de cada franja (hoy: mañana 9–13, tarde 13–17, noche 17–20).
 - Crear cuentas y cargar secretos: ver [citas-puesta-en-marcha.md](citas-puesta-en-marcha.md).
+
+## Backoffice (etapa 3)
+- Crear el Worker `meybi-backoffice`, cargar sus secretos y crear las cuentas: ver
+  [backoffice-puesta-en-marcha.md](backoffice-puesta-en-marcha.md).
+- Decidir cómo se integra el módulo de caja (hoy en Firebase) como segundo módulo.

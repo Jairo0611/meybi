@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Ingresar · Backoffice MEYBI</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/estilos.css">
+  <script type="module" src="/ingresar.js"></script>
+</head>
+<body class="ingreso">
+  <main class="tarjeta-ingreso">
+    <div class="marca"><img src="/favicon.svg" alt="" width="32" height="32"><span>MEYBI <small>Backoffice</small></span></div>
+    <div>
+      <h1>Ingresar</h1>
+      <p class="suave">Solo para el equipo del Centro Psicológico MEYBI.</p>
+    </div>
+    <p class="aviso" id="alta" hidden>Todavía no hay cuentas. <a href="/alta">Crear la cuenta de administración</a>.</p>
+    <form id="formulario" novalidate>
+      <div class="campo">
+        <label for="correo">Correo</label>
+        <input id="correo" name="correo" type="email" autocomplete="username" inputmode="email" required>
+      </div>
+      <div class="campo">
+        <label for="clave">Contraseña</label>
+        <input id="clave" name="clave" type="password" autocomplete="current-password" required>
+      </div>
+      <p class="aviso error" id="mensaje" role="alert" hidden></p>
+      <button class="boton" type="submit">Ingresar</button>
+    </form>
+    <p class="suave chico-texto">¿Olvidaste tu contraseña? Pide a administración un enlace nuevo.</p>
+  </main>
+</body>
+</html>
