@@ -44,7 +44,8 @@ export const contacto = {
   telefonoVisible: '912 509 024',
   whatsapp: '51912509024',
   mensajeWhatsapp: 'Hola, quisiera solicitar una cita en el Centro Psicológico MEYBI.',
-  correo: null as Pendiente,
+  /** Confirmado por Jairo (7 dic 2026). También recibe los avisos de nuevas solicitudes de cita. */
+  correo: 'mey0509sa@gmail.com',
   redes: [{ nombre: 'TikTok', usuario: '@centro.psicomeybi', url: 'https://www.tiktok.com/@centro.psicomeybi' }],
 };
 
@@ -63,18 +64,19 @@ export const sede = {
 
 /**
  * Horario. Días: 0 = domingo … 6 = sábado. Horas en formato 24 h, hora de Lima.
- * Fines de semana: MEYBI atiende con recargo, pero el horario exacto no fue entregado.
+ * Fines de semana: mismo horario con S/ 5 adicionales por sesión. Jairo pidió mostrarlo
+ * en la web (7 dic 2026), como única excepción a la regla de no publicar precios.
  */
-export const horario = {
+export const horario: {
+  zona: string;
+  dias: { dias: number[]; etiqueta: string; abre: string; cierra: string; nota?: string }[];
+  feriados: Pendiente;
+} = {
   zona: 'America/Lima',
   dias: [
     { dias: [1, 2, 3, 4, 5], etiqueta: 'Lunes a viernes', abre: '09:00', cierra: '20:00' },
+    { dias: [6, 0], etiqueta: 'Sábado y domingo', abre: '09:00', cierra: '20:00', nota: 'S/ 5 adicionales por sesión' },
   ],
-  finDeSemana: {
-    etiqueta: 'Sábado y domingo',
-    abre: null as Pendiente,
-    cierra: null as Pendiente,
-  },
   feriados: null as Pendiente,
 };
 
@@ -161,7 +163,7 @@ export const equipo: {
 
 export const primeraConsulta = {
   pasos: [
-    { titulo: 'Escríbenos o llámanos', texto: 'Por WhatsApp o teléfono al 912 509 024. Te contamos opciones y horarios.' },
+    { titulo: 'Solicita tu cita', texto: 'Llena el formulario en línea o escríbenos por WhatsApp al 912 509 024. Te contamos opciones y horarios.' },
     { titulo: 'Agenda tu horario', texto: 'Elegimos juntos el día, la hora y si prefieres venir a la sede o conectarte en línea.' },
     { titulo: 'Primera sesión', texto: 'Presencial en San Juan de Lurigancho o virtual. Conversamos sobre lo que te trae y qué esperas.' },
     { titulo: 'Plan con la familia', texto: 'Cada sesión deja un tiempo para orientar a la familia y acordar los siguientes pasos.' },
@@ -173,8 +175,8 @@ export const preguntas: { pregunta: string; respuesta: string }[] = [
   { pregunta: '¿Desde qué edad atienden?', respuesta: 'Desde los 3 años en adelante, hasta adultos.' },
   { pregunta: '¿Atienden en línea?', respuesta: 'Sí. Puedes elegir sesiones presenciales en nuestra sede o virtuales.' },
   { pregunta: '¿Cuánto dura una sesión?', respuesta: '45 minutos con el paciente. El resto de la hora se dedica a orientar a la familia, sin costo adicional.' },
-  { pregunta: '¿Cómo pido una cita?', respuesta: 'Escríbenos por WhatsApp o llámanos al 912 509 024. Te respondemos con los horarios disponibles.' },
-  { pregunta: '¿Atienden fines de semana?', respuesta: 'Sí. Escríbenos para coordinar el horario.' },
+  { pregunta: '¿Cómo pido una cita?', respuesta: 'Llena el formulario de “Solicitar cita” y te escribimos para acordar el horario. También puedes escribirnos por WhatsApp o llamarnos al 912 509 024.' },
+  { pregunta: '¿Atienden fines de semana?', respuesta: 'Sí, sábados y domingos de 9:00 a 20:00. Las sesiones de fin de semana tienen S/ 5 adicionales.' },
 ];
 
 export const crisis = {

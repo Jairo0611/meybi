@@ -2,7 +2,7 @@
 import { Image } from 'astro:assets';
 import simbolo from '../assets/marca/logo-simbolo.png';
 import Icono from './Icono.astro';
-import { navegacion, enlaceWhatsapp, enlaceTelefono } from '../lib/enlaces';
+import { navegacion, enlaceWhatsapp, enlaceTelefono, enlaceCita } from '../lib/enlaces';
 import { contacto } from '../content/meybi';
 interface Props { inicio?: boolean; }
 const { inicio = true } = Astro.props;
@@ -24,7 +24,7 @@ const href = (id: string) => (inicio ? `#${id}` : `/#${id}`);
       </ul>
     </nav>
 
-    <a class="boton cabecera__cta" href={enlaceWhatsapp} rel="noopener">Solicitar cita</a>
+    <a class="boton cabecera__cta" href={enlaceCita}>Solicitar cita</a>
 
     <button class="cabecera__menu" type="button" aria-haspopup="dialog" aria-controls="menu-movil" data-abrir-menu>
       <Icono nombre="menu" /> Menú
@@ -43,7 +43,8 @@ const href = (id: string) => (inicio ? `#${id}` : `/#${id}`);
     </ul>
   </nav>
   <div class="menu__acciones">
-    <a class="boton" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> WhatsApp</a>
+    <a class="boton" href={enlaceCita}>Solicitar cita</a>
+    <a class="boton boton--borde" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> WhatsApp</a>
     <a class="boton boton--borde" href={enlaceTelefono}><Icono nombre="telefono" /> {contacto.telefonoVisible}</a>
   </div>
 </dialog>

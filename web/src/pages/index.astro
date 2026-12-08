@@ -9,7 +9,7 @@ import {
   sitio, presentacion, contacto, sede, horario, servicios, publico, sesion,
   equipo, primeraConsulta, preguntas, testimonios,
 } from '../content/meybi';
-import { enlaceTelefono, enlaceWhatsapp, enlaceMapa, direccionCompleta } from '../lib/enlaces';
+import { enlaceWhatsapp, enlaceMapa, enlaceCita, direccionCompleta } from '../lib/enlaces';
 
 const iniciales = (nombre: string) => nombre.split(' ').filter((_, i, a) => i === 0 || i === a.length - 2).map((p) => p[0]).join('');
 const coloresEquipo = ['verde', 'violeta', 'azul', 'naranja'];
@@ -60,8 +60,8 @@ const fraseInicio = palabras.slice(0, -2).join(' ');
         </h1>
         <p class="apertura__bajada entra" style="--l:2">{presentacion.bajada}</p>
         <div class="apertura__acciones entra" style="--l:3">
-          <a class="boton boton--grande" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Pedir cita por WhatsApp</a>
-          <a class="boton boton--borde boton--grande" href={enlaceTelefono}><Icono nombre="telefono" /> Llamar al {contacto.telefonoVisible}</a>
+          <a class="boton boton--grande" href={enlaceCita}>Solicitar cita <Icono nombre="flecha" /></a>
+          <a class="boton boton--borde boton--grande" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Escribir por WhatsApp</a>
         </div>
         <div class="apertura__datos entra" style="--l:4">
           <EstadoHorario />
@@ -117,7 +117,7 @@ const fraseInicio = palabras.slice(0, -2).join(' ');
       <div>
         <h2 id="t-hora" class="hora__titulo">Cuarenta y cinco minutos contigo. El resto de la hora, con tu familia.</h2>
         <p class="hora__texto">{sesion.asesoriaFamiliar} Así lo trabajado en consulta también se sostiene en casa.</p>
-        <a class="boton boton--claro" href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /> Quiero agendar</a>
+        <a class="boton boton--claro" href={enlaceCita}>Quiero agendar <Icono nombre="flecha" /></a>
       </div>
     </div>
   </section>
@@ -216,12 +216,8 @@ const fraseInicio = palabras.slice(0, -2).join(' ');
         <EstadoHorario tono="oscuro" />
         <dl class="horario">
           {horario.dias.map((d) => (
-            <div><dt>{d.etiqueta}</dt><dd>{d.abre} a {d.cierra}</dd></div>
+            <div><dt>{d.etiqueta}</dt><dd>{d.abre} a {d.cierra}{d.nota && <span class="horario__nota">{d.nota}</span>}</dd></div>
           ))}
-          <div>
-            <dt>{horario.finDeSemana.etiqueta}</dt>
-            <dd>{horario.finDeSemana.abre ? `${horario.finDeSemana.abre} a ${horario.finDeSemana.cierra}` : <Pendiente que="horario de fin de semana" />}</dd>
-          </div>
         </dl>
         <h3 class="visitanos__sub">Modalidad</h3>
         <p class="modalidad"><Icono nombre="mapa" /> Presencial en la sede</p>
@@ -463,6 +459,7 @@ const fraseInicio = palabras.slice(0, -2).join(' ');
   .horario div { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 0.8rem; border-bottom: 1px solid rgb(255 255 255 / 0.2); }
   .horario dt { font-weight: 600; }
   .horario dd { margin: 0; font-variant-numeric: tabular-nums; }
+  .horario__nota { display: block; font-size: var(--t-xs); opacity: 0.85; text-align: right; }
   .modalidad { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.4rem; }
   .modalidad :global(svg) { width: 1.25rem; height: 1.25rem; color: #bfe3e8; }
   .visitanos :global(.pendiente) { color: #f3e3f7; border-color: #e2c6ec; background: transparent; }

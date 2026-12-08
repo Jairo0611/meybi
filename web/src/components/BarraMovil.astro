@@ -1,11 +1,11 @@
 ---
 import Icono from './Icono.astro';
-import { enlaceTelefono, enlaceWhatsapp, enlaceMapa } from '../lib/enlaces';
+import { enlaceTelefono, enlaceWhatsapp, enlaceCita } from '../lib/enlaces';
 ---
 <nav class="barra" aria-label="Acciones rápidas" data-barra>
   <a href={enlaceTelefono}><Icono nombre="telefono" /><span>Llamar</span></a>
-  <a href={enlaceWhatsapp} rel="noopener" class="barra__principal"><Icono nombre="chat" /><span>WhatsApp</span></a>
-  <a href={enlaceMapa} rel="noopener"><Icono nombre="mapa" /><span>Cómo llegar</span></a>
+  <a href={enlaceCita} class="barra__principal"><Icono nombre="reloj" /><span>Solicitar cita</span></a>
+  <a href={enlaceWhatsapp} rel="noopener"><Icono nombre="chat" /><span>WhatsApp</span></a>
 </nav>
 
 <script>

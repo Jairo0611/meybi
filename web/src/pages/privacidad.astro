@@ -2,15 +2,27 @@
 import Base from '../layouts/Base.astro';
 import Pendiente from '../components/Pendiente.astro';
 import { sitio, contacto } from '../content/meybi';
+import { versionPolitica } from '../content/citas';
 ---
-<Base titulo="Privacidad" descripcion="Cómo trata el Centro Psicológico MEYBI los datos de quienes visitan este sitio." inicio={false}>
+<Base titulo="Privacidad" descripcion="Cómo trata el Centro Psicológico MEYBI los datos de quienes visitan este sitio y solicitan una cita." inicio={false}>
   <article class="contenedor seccion legal">
     <h1>Tus datos en este sitio</h1>
-    <p class="entrada">Este sitio es informativo. No tiene formularios, no pide datos personales ni usa cookies de seguimiento.</p>
+    <p class="entrada">Este sitio no usa cookies de seguimiento. Solo pedimos datos cuando tú decides solicitar una cita.</p>
+
+    <h2>Cuando solicitas una cita</h2>
+    <p>Te pedimos lo mínimo para contactarte y coordinar: tu nombre, tu celular, tu correo (opcional), para quién es la cita y su edad (opcional), el servicio que te interesa, la modalidad y los horarios que te acomodan. <strong>No te pedimos el motivo de consulta</strong> ni información sobre tu salud: eso se conversa en la sesión.</p>
+    <p>Usamos estos datos solo para responderte y agendar. No los compartimos con terceros con fines comerciales. Se guardan en servidores con conexión cifrada y solo el equipo de MEYBI puede verlos.</p>
+    <p>Para frenar envíos automáticos usamos Cloudflare Turnstile y guardamos una huella anónima de tu conexión, que se borra a los 30 días.</p>
+
     <h2>Cuando nos escribes o llamas</h2>
-    <p>Si nos contactas por WhatsApp o por teléfono, usamos tus datos solo para responderte y coordinar tu atención. No los compartimos con terceros con fines comerciales.</p>
+    <p>Si nos contactas por WhatsApp o por teléfono, usamos tus datos solo para responderte y coordinar tu atención.</p>
+
+    <h2>Tus derechos</h2>
+    <p>Puedes pedirnos ver, corregir o eliminar tus datos escribiendo a <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a> o al {contacto.telefonoVisible}.</p>
+
     <h2>Responsable</h2>
-    <p>{sitio.nombre}. Contacto: {contacto.telefonoVisible}.</p>
+    <p>{sitio.nombre}. Contacto: {contacto.telefonoVisible} · {contacto.correo}.</p>
+    <p class="legal__version">Versión {versionPolitica}.</p>
     <p><Pendiente que="texto de política de privacidad revisado por MEYBI" /></p>
   </article>
 </Base>
@@ -19,4 +31,5 @@ import { sitio, contacto } from '../content/meybi';
   .legal h1 { font-size: var(--t-2xl); margin-bottom: 1.5rem; }
   .legal h2 { font-size: var(--t-l); margin: 2.5rem 0 0.75rem; }
   .legal p + p { margin-top: 1rem; }
+  .legal__version { color: var(--piedra); font-size: var(--t-xs); }
 </style>

@@ -4,10 +4,10 @@ Sitio web del **Centro Psicológico MEYBI** (San Juan de Lurigancho, Lima).
 
 | Carpeta | Qué contiene | Estado |
 |---|---|---|
-| `web/` | Web informativa (Astro, sitio estático) | **Etapa 1 · en construcción** |
-| `api/` | Futuro backend: solicitudes de cita y confirmación de pagos Izipay | Reservado, sin código |
+| `web/` | Web informativa (Astro, sitio estático) + formulario `/solicitar-cita` | **Etapas 1 y 2** |
+| `api/` | API en el mismo Worker de Cloudflare: solicitudes de cita (luego pagos Izipay) | **Etapa 2** |
 | `backoffice/` | Futuro panel interno (citas y, más adelante, caja) | Reservado, sin código |
-| `db/` | Futuras migraciones de PostgreSQL | Reservado, sin código |
+| `db/` | Migraciones de PostgreSQL (Neon) | **Etapa 2** |
 | `docs/` | Decisiones técnicas y guías | Activo |
 
 El módulo de caja actual (`index.html` con Firestore) **no** vive en este repositorio y no se modifica.
@@ -17,6 +17,10 @@ El módulo de caja actual (`index.html` con Firestore) **no** vive en este repos
 Todo el texto y los datos del sitio están en un único archivo:
 [`web/src/content/meybi.ts`](web/src/content/meybi.ts).
 Los datos que faltan valen `null` y la web muestra un recuadro **"Pendiente"** en su lugar.
+
+## Formulario de citas
+
+Pasos para crear la base de datos y cargar los secretos: [docs/citas-puesta-en-marcha.md](docs/citas-puesta-en-marcha.md).
 
 ## Trabajar en local
 

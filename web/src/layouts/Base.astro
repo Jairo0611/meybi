@@ -13,9 +13,11 @@ interface Props {
   titulo?: string;
   descripcion?: string;
   inicio?: boolean;
+  /** Barra inferior de acciones en móvil (se oculta en el formulario de citas para no tapar el envío). */
+  barra?: boolean;
   noIndexar?: boolean;
 }
-const { titulo, descripcion = sitio.descripcionSeo, inicio = true, noIndexar = false } = Astro.props;
+const { titulo, descripcion = sitio.descripcionSeo, inicio = true, noIndexar = false, barra = true } = Astro.props;
 const tituloCompleto = titulo ? `${titulo} · ${sitio.nombre}` : `${sitio.nombre} · Psicología en San Juan de Lurigancho`;
 const canonica = new URL(Astro.url.pathname, Astro.site);
 const og = new URL('/og-meybi.jpg', Astro.site);
@@ -45,7 +47,11 @@ const og = new URL('/og-meybi.jpg', Astro.site);
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <script is:inline>document.documentElement.classList.add('js');</script>
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      // Origen del QR (?origen=…) solo para esta pestaña, sin cookies; lo usa el formulario de citas.
+      try { var o = new URLSearchParams(location.search).get('origen'); if (o) sessionStorage.setItem('meybi-origen', o.slice(0, 20)); } catch (e) {}
+    </script>
     <slot name="head" />
   </head>
   <body>
@@ -55,7 +61,7 @@ const og = new URL('/og-meybi.jpg', Astro.site);
       <slot />
     </main>
     <Pie />
-    <BarraMovil />
+    {barra && <BarraMovil />}
     <script>
       // Aparición suave de bloques y trazo de la onda, una sola vez.
       const elementos = document.querySelectorAll('.revelar, .onda');

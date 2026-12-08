@@ -2,7 +2,7 @@
   "ci": {
     "collect": {
       "staticDistDir": "./dist",
-      "url": ["http://localhost/index.html", "http://localhost/privacidad/index.html"],
+      "url": ["http://localhost/index.html", "http://localhost/privacidad/index.html", "http://localhost/solicitar-cita/index.html"],
       "numberOfRuns": 3
     },
     "assert": {

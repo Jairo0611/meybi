@@ -1,8 +1,16 @@
 {
   "name": "meybi",
   "private": true,
-  "description": "Raíz del repositorio: compila la web (web/) para Cloudflare.",
+  "description": "Raíz del repositorio: web (web/) + API (api/) en un Worker de Cloudflare.",
   "scripts": {
-    "build": "npm ci --prefix web && npm run build --prefix web"
+    "build": "npm ci --prefix api && npm ci --prefix web && npm run build --prefix web",
+    "dev": "wrangler dev",
+    "test": "npm test --prefix api",
+    "check": "npm run check --prefix api",
+    "db:migrar": "node db/migrar.mjs"
+  },
+  "devDependencies": {
+    "pg": "^8.23.1",
+    "wrangler": "^4.171.1"
   }
 }
