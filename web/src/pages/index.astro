@@ -204,7 +204,7 @@ const fraseInicio = palabras.slice(0, -2).join(' ');
         <address class="visitanos__direccion">
           {sede.direccion}<br />{sede.distrito} {sede.codigoPostal}, {sede.ciudad}
         </address>
-        {sede.referencia ? <p>{sede.referencia}</p> : <Pendiente que="referencia para llegar" />}
+        {sede.referencia && <p>{sede.referencia}</p>}
         <div class="visitanos__acciones">
           <a class="boton boton--claro" href={enlaceMapa} rel="noopener"><Icono nombre="mapa" /> Cómo llegar</a>
           <button class="boton boton--fantasma-claro" type="button" data-copiar={direccionCompleta}><Icono nombre="copiar" /> <span data-copiar-texto>Copiar dirección</span></button>

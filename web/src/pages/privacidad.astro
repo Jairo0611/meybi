@@ -1,6 +1,5 @@
 ---
 import Base from '../layouts/Base.astro';
-import Pendiente from '../components/Pendiente.astro';
 import { sitio, contacto } from '../content/meybi';
 import { versionPolitica } from '../content/citas';
 ---
@@ -23,7 +22,6 @@ import { versionPolitica } from '../content/citas';
     <h2>Responsable</h2>
     <p>{sitio.nombre}. Contacto: {contacto.telefonoVisible} · {contacto.correo}.</p>
     <p class="legal__version">Versión {versionPolitica}.</p>
-    <p><Pendiente que="texto de política de privacidad revisado por MEYBI" /></p>
   </article>
 </Base>
 <style>

@@ -6,8 +6,6 @@ Todos se completan en `web/src/content/meybi.ts`. En la web aparecen como recuad
 - Biografía corta (60 a 80 palabras) y foto de **Meylin Nikcoll Salas Ayquipa**.
 - Biografía corta y foto de **Nelson Brian Juape Cueto**.
 - Especialidad o enfoque de cada profesional (hoy dice "Psicología").
-- Referencia para llegar a la sede (por ejemplo, "a una cuadra de…").
-- Texto de privacidad revisado por MEYBI.
 
 ## Redactados como borrador (revisar y aprobar)
 - Frase principal "Crecer empieza por dentro." y párrafo de presentación.
