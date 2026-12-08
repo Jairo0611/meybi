@@ -58,12 +58,9 @@ funcionando y el botón "Solicitar cita" muestra un aviso con WhatsApp y teléfo
 
 3. Pulsa **Deploy** (o **Save and deploy**).
 
-> **Forma usada en MEYBI (7 dic 2026):** los 6 valores se cargaron en **Settings → Builds → Variables
-> and secrets** (variables de compilación). El comando de despliegue del panel es
-> `npx wrangler deploy --secrets-file .secretos-cloudflare.env`: en cada publicación Wrangler toma esos
-> valores y los sube como secretos del Worker. El archivo `.secretos-cloudflare.env` solo tiene los
-> nombres, nunca los valores. Si se borra una variable de compilación, el secreto quedaría vacío en el
-> siguiente despliegue. Conviene marcar cada una como tipo **Secret** para que no se vea su valor.
+> **Importante:** las claves van en **Variables and Secrets** del Worker (sección de ejecución, arriba),
+> no en **Builds → Variables and secrets**: las de Builds solo existen mientras se compila y el formulario
+> no las ve. El comando de despliegue es `npx wrangler deploy`, que nunca borra ni cambia estos secretos.
 
 > Solo `meybi.jairobruce-06.workers.dev` escribe en **production**.
 
