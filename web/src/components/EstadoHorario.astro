@@ -1,0 +1,67 @@
+---
+/**
+ * "Abierto ahora / Cerrado, abre…" calculado con el horario real de src/content/meybi.ts,
+ * en hora de Lima. Sin JS se muestra el horario fijo.
+ */
+import { horario } from '../content/meybi';
+import Icono from './Icono.astro';
+interface Props { tono?: 'claro' | 'oscuro'; }
+const { tono = 'claro' } = Astro.props;
+const base = horario.dias.map((d) => `${d.etiqueta}, ${d.abre.replace(':00', '')} a ${d.cierra.replace(':00', '')} h`).join(' · ');
+---
+<p class:list={['estado', `estado--${tono}`]} data-horario={JSON.stringify(horario)}>
+  <Icono nombre="reloj" />
+  <span data-estado-texto>{base}</span>
+</p>
+
+<script>
+  type Dia = { dias: number[]; etiqueta: string; abre: string; cierra: string };
+  const nombres = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+  const aMin = (h: string) => { const [a, b] = h.split(':').map(Number); return a * 60 + b; };
+  const hora = (h: string) => h.replace(/^0/, '').replace(':00', '');
+
+  document.querySelectorAll<HTMLElement>('[data-horario]').forEach((el) => {
+    const datos = JSON.parse(el.dataset.horario || '{}') as { zona: string; dias: Dia[] };
+    const partes = new Intl.DateTimeFormat('en-US', { timeZone: datos.zona, weekday: 'short', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).formatToParts(new Date());
+    const dia = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'].indexOf(partes.find((p) => p.type === 'weekday')!.value);
+    const ahora = Number(partes.find((p) => p.type === 'hour')!.value) * 60 + Number(partes.find((p) => p.type === 'minute')!.value);
+    const deHoy = datos.dias.find((d) => d.dias.includes(dia));
+    const texto = el.querySelector('[data-estado-texto]')!;
+    if (deHoy && ahora >= aMin(deHoy.abre) && ahora < aMin(deHoy.cierra)) {
+      el.classList.add('estado--abierto');
+      texto.textContent = `Abierto ahora · hasta las ${hora(deHoy.cierra)} h`;
+      return;
+    }
+    // Fines de semana MEYBI atiende, pero sin horario fijo publicado.
+    if (!deHoy && (dia === 0 || dia === 6)) {
+      texto.textContent = 'Fin de semana · coordina tu horario por WhatsApp';
+      return;
+    }
+    // Próxima apertura conocida (solo días con horario confirmado).
+    for (let i = 0; i < 7; i++) {
+      const d = (dia + i) % 7;
+      const franja = datos.dias.find((f) => f.dias.includes(d));
+      if (!franja) continue;
+      if (i === 0 && ahora >= aMin(franja.abre)) continue;
+      const cuando = i === 0 ? 'hoy' : i === 1 ? 'mañana' : `el ${nombres[d]}`;
+      texto.textContent = `Cerrado ahora · abre ${cuando} a las ${hora(franja.abre)} h`;
+      return;
+    }
+  });
+</script>
+
+<style>
+  .estado {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: var(--t-s);
+    font-weight: 600;
+    color: var(--piedra);
+  }
+  .estado :global(svg) { width: 1.2rem; height: 1.2rem; flex: none; }
+  .estado--abierto { color: var(--teal); }
+  .estado--abierto :global(svg) { color: var(--teal); }
+  .estado--oscuro { color: #dce8eb; }
+  .estado--oscuro.estado--abierto { color: #ffffff; }
+</style>

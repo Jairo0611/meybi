@@ -1,0 +1,17 @@
+---
+/** Íconos de trazo propios (sin librerías externas). Decorativos: aria-hidden. */
+interface Props { nombre: 'telefono' | 'chat' | 'mapa' | 'copiar' | 'reloj' | 'flecha' | 'menu' | 'cerrar' | 'pantalla'; }
+const { nombre } = Astro.props;
+const trazos: Record<Props['nombre'], string> = {
+  telefono: 'M5 4h3.2l1.6 4-2 1.3a11 11 0 0 0 6.9 6.9l1.3-2 4 1.6V19a1.6 1.6 0 0 1-1.7 1.6A16.4 16.4 0 0 1 3.4 5.7 1.6 1.6 0 0 1 5 4Z',
+  chat: 'M20.5 11.6a8.4 8.4 0 0 1-12.3 7.4L3.5 20.5l1.6-4.5a8.4 8.4 0 1 1 15.4-4.4Z M9 10.5h6.5 M9 13.5h4',
+  mapa: 'M12 21s-6.5-5.6-6.5-11a6.5 6.5 0 0 1 13 0c0 5.4-6.5 11-6.5 11Z M12 12.4a2.4 2.4 0 1 0 0-4.8 2.4 2.4 0 0 0 0 4.8Z',
+  copiar: 'M9 9h10v11H9z M5 15V4h10',
+  reloj: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z M12 7.5V12l3 2',
+  flecha: 'M5 12h14 M13 6l6 6-6 6',
+  menu: 'M4 8h16 M4 16h16',
+  cerrar: 'M6 6l12 12 M18 6 6 18',
+  pantalla: 'M3.5 5h17v11h-17z M9 20h6 M12 16v4',
+};
+---
+<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d={trazos[nombre]} /></svg>

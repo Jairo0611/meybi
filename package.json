@@ -1,0 +1,8 @@
+{
+  "name": "meybi",
+  "private": true,
+  "description": "Raíz del repositorio: compila la web (web/) para Cloudflare.",
+  "scripts": {
+    "build": "npm ci --prefix web && npm run build --prefix web"
+  }
+}

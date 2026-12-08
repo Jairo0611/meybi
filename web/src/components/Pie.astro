@@ -1,0 +1,76 @@
+---
+import { Image } from 'astro:assets';
+import completo from '../assets/marca/logo-completo.png';
+import { contacto, crisis, sitio } from '../content/meybi';
+import { direccionCompleta, enlaceTelefono, enlaceWhatsapp } from '../lib/enlaces';
+import Pendiente from './Pendiente.astro';
+const anio = new Date().getFullYear();
+---
+<footer class="pie">
+  <div class="contenedor pie__rejilla">
+    <div class="pie__marca">
+      <Image src={completo} alt="Centro Psicológico MEYBI" width={150} widths={[150, 300]} sizes="150px" class="pie__logo" />
+    </div>
+    <div>
+      <h2 class="pie__titulo">Contacto</h2>
+      <ul class="pie__lista">
+        <li><a href={enlaceTelefono}>{contacto.telefonoVisible}</a> · <a href={enlaceWhatsapp} rel="noopener">WhatsApp</a></li>
+        <li>{direccionCompleta}</li>
+        <li>{contacto.correo ? <a href={`mailto:${contacto.correo}`}>{contacto.correo}</a> : <Pendiente que="correo de contacto" />}</li>
+      </ul>
+    </div>
+    <div>
+      <h2 class="pie__titulo">Síguenos</h2>
+      <ul class="pie__lista">
+        {contacto.redes.map((r) => <li><a href={r.url} rel="noopener">{r.nombre} {r.usuario}</a></li>)}
+        <li><a href="/privacidad">Privacidad</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="contenedor pie__crisis" role="note">
+    <p><strong>¿Necesitas ayuda urgente?</strong> {crisis.texto}</p>
+  </div>
+  <div class="contenedor pie__legal">
+    <p>© {anio} {sitio.nombre}. San Juan de Lurigancho, Lima.</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    background: var(--tinta);
+    color: #e7eef0;
+    padding-block: 4rem 2rem;
+    font-size: var(--t-s);
+  }
+  .pie a { color: #ffffff; }
+  .pie a:hover { color: var(--bruma); }
+  .pie__rejilla { display: grid; gap: 2.5rem; }
+  .pie__logo {
+    width: 150px;
+    background: var(--lino);
+    padding: 0.9rem;
+    border-radius: var(--radio);
+  }
+  .pie__titulo {
+    font-family: var(--f-texto);
+    font-size: var(--t-xs);
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #b9d3d8;
+    margin-bottom: 0.75rem;
+  }
+  .pie__lista { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.5rem; }
+  .pie__crisis {
+    margin-top: 3rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid rgb(191 115 153 / 0.6);
+    background: rgb(191 115 153 / 0.12);
+    border-radius: var(--radio);
+  }
+  .pie__legal { margin-top: 2rem; color: #b9c7cb; font-size: var(--t-xs); }
+  .pie :global(.pendiente) { color: #e9d4f0; border-color: #d9b8e6; background: transparent; }
+  @media (min-width: 48em) {
+    .pie__rejilla { grid-template-columns: 1.2fr 1.4fr 1fr; }
+  }
+</style>

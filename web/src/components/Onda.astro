@@ -1,0 +1,12 @@
+---
+/** La onda inferior del logo, redibujada. Se traza una vez al entrar en pantalla. */
+interface Props { clase?: string; }
+const { clase = '' } = Astro.props;
+---
+<svg class:list={['onda', clase]} viewBox="0 0 1200 60" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+  <path pathLength="1" d="M0 38 C 180 10, 340 10, 520 30 S 860 58, 1040 30 S 1160 14, 1200 20" fill="none" stroke="var(--teal-logo)" stroke-width="2.5" stroke-linecap="round" />
+  <path pathLength="1" d="M60 48 C 260 26, 420 30, 600 42 S 940 56, 1140 34" fill="none" stroke="var(--rosa-logo)" stroke-width="1.6" stroke-linecap="round" opacity="0.8" />
+</svg>
+<style>
+  .onda { width: 100%; height: clamp(28px, 4vw, 52px); }
+</style>

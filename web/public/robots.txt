@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://meybi.jairobruce-06.workers.dev/sitemap-index.xml
