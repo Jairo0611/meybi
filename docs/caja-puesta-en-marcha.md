@@ -41,22 +41,23 @@ Tiempo: unos 15 minutos. Todo es gratis.
 ## 4. Cerrar Firebase para los navegadores
 
 1. En Firebase → menú izquierdo **Firestore Database** → pestaña **Reglas**.
-2. **Antes de cambiar nada, mira la lista de la izquierda en la pestaña "Datos":** si además de
-   `caja-psicología` hay **otras colecciones que otra aplicación tuya usa**, detente y avísame: cerrar
-   todo las dejaría sin acceso, y te paso unas reglas solo para la caja.
-3. Si la caja es lo único, borra todo el texto de las reglas y pega exactamente esto:
+2. En ese proyecto, además de `caja-psicología`, hay otras colecciones (gastos, eventos, horarios,
+   integrantes, pj, configuracion; revisado el 9 dic 2026) que usan otras aplicaciones. Por eso **no se
+   cierra todo**: solo la caja. Borra todo el texto de las reglas y pega exactamente esto:
 
 ```
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
-    match /{document=**} {
-      allow read, write: if false;
+    match /{coleccion}/{documento=**} {
+      allow read, write: if coleccion != 'caja-psicología';
     }
   }
 }
 ```
 
+3. Las demás colecciones quedan abiertas como hoy. Eso es un riesgo para esas otras aplicaciones; se
+   decide aparte.
 4. Pulsa **Publicar**.
 5. Vuelve al Backoffice → **Caja** y recarga: tiene que seguir funcionando igual (el Backoffice no pasa por
    estas reglas). La página de Netlify, en cambio, ya no mostrará datos.
