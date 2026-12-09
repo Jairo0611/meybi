@@ -11,6 +11,7 @@ import { manejarApi } from './rutas';
 import { INACTIVIDAD_MINUTOS, cookieBorrada, manejarIngreso, tokenDeCookie } from './autenticacion';
 import { huellaIp, sha256Hex } from './claves';
 import { respuestaJson } from './respuesta';
+import { ErrorFirestore, clienteFirestore, leerCuentaServicio, type ClienteFirestore } from './firestore';
 
 /** Archivos que se pueden ver sin sesión. */
 const PUBLICOS = new Set(['/ingresar', '/ingresar.html', '/clave', '/clave.html', '/alta', '/alta.html',
@@ -53,7 +54,25 @@ function configurado(env: Entorno) {
   return { baseDatos: baseDatos ?? '', pimienta, faltan };
 }
 
-async function manejar(request: Request, env: Entorno, fabrica: (url: string) => Ejecutor): Promise<Response> {
+/** Firebase (caja) desde el secreto FIREBASE_CUENTA_SERVICIO: el JSON de la cuenta de servicio. */
+function cajaDesdeEntorno(env: Entorno): ClienteFirestore | null {
+  // La caja solo tiene datos reales: en vistas previas y en local queda apagada.
+  if (env.ENTORNO !== 'produccion') return null;
+  const cuenta = leerCuentaServicio(env.FIREBASE_CUENTA_SERVICIO);
+  if (!cuenta) return null;
+  if (env.FIREBASE_PROYECTO && cuenta.project_id !== env.FIREBASE_PROYECTO) {
+    console.error('La cuenta de servicio de Firebase es de otro proyecto.');
+    return null;
+  }
+  return clienteFirestore(cuenta);
+}
+
+async function manejar(
+  request: Request,
+  env: Entorno,
+  fabrica: (url: string) => Ejecutor,
+  fabricaCaja: (env: Entorno) => ClienteFirestore | null,
+): Promise<Response> {
   const url = new URL(request.url);
   const ruta = url.pathname;
   const esApi = ruta.startsWith('/api/');
@@ -99,7 +118,7 @@ async function manejar(request: Request, env: Entorno, fabrica: (url: string) =>
     return Response.redirect(`${url.origin}/ingresar`, 302);
   }
 
-  if (esApi) return manejarApi(request, url, { usuario, sesionHash, pimienta: cfg.pimienta }, repo);
+  if (esApi) return manejarApi(request, url, { usuario, sesionHash, pimienta: cfg.pimienta, caja: () => fabricaCaja(env) }, repo);
   const r = await env.ASSETS.fetch(request);
   const conCache = new Response(r.body, r);
   conCache.headers.set('Cache-Control', 'no-store');
@@ -107,12 +126,22 @@ async function manejar(request: Request, env: Entorno, fabrica: (url: string) =>
 }
 
 /** Crea el Worker. Las pruebas pasan su propio ejecutor (PostgreSQL local con pg); en Cloudflare se usa Neon. */
-export function crearWorker(fabrica: (url: string) => Ejecutor = ejecutorNeon) {
+export function crearWorker(
+  fabrica: (url: string) => Ejecutor = ejecutorNeon,
+  fabricaCaja: (env: Entorno) => ClienteFirestore | null = cajaDesdeEntorno,
+) {
   return {
     async fetch(request, env) {
       try {
-        return conSeguridad(await manejar(request, env, fabrica));
+        return conSeguridad(await manejar(request, env, fabrica, fabricaCaja));
       } catch (e) {
+        if (e instanceof ErrorFirestore) {
+          console.error('Firebase (caja):', e.message);
+          return conSeguridad(respuestaJson({
+            ok: false,
+            error: e.estado === 404 ? e.message : 'No se pudo conectar con Firebase. No se guardó ni se borró nada; inténtalo de nuevo.',
+          }, e.estado === 404 ? 404 : 502));
+        }
         // Sin datos personales en el registro.
         console.error('Error en el Backoffice:', e instanceof Error ? e.message : 'desconocido');
         return conSeguridad(respuestaJson({ ok: false, error: 'Ocurrió un error. Inténtalo de nuevo en un momento.' }, 500));

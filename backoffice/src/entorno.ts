@@ -15,6 +15,10 @@ export interface Entorno {
   CLAVE_PIMIENTA?: string;
   /** Código de un solo uso para crear la primera cuenta de administración (solo sirve si no hay usuarios). */
   CODIGO_ALTA_INICIAL?: string;
+  /** JSON completo de la cuenta de servicio de Firebase (para la caja). */
+  FIREBASE_CUENTA_SERVICIO?: string;
+  /** Proyecto de Firebase esperado (variable pública): evita conectar por error a otro proyecto. */
+  FIREBASE_PROYECTO?: string;
   /** Sal para la huella anónima de la IP en los intentos de ingreso. */
   IP_SALT?: string;
 }

@@ -13,19 +13,30 @@
  *   PATCH /api/usuarios/:correo            { rol?, activo?, nombre? } (administración)
  *   POST  /api/usuarios/:correo/enlace     → enlace nuevo para definir contraseña (administración)
  *   GET   /api/auditoria?pagina=&entidad=  (administración)
+ *   GET   /api/caja?mes=AAAA-MM            → movimientos del mes (Firebase)  (administración)
+ *   POST  /api/caja                        { sede, tipo, fecha, descripcion, categoria, metodo, monto }
+ *   POST  /api/caja/:id/borrar             { motivo }  → copia completa a la auditoría y borra
+ *   GET   /api/caja/respaldo               → descarga JSON con toda la colección
  */
 import { z } from 'zod';
 import type { Actor, RepositorioBackoffice, Rol, Usuario } from './repositorio';
 import { hashClave, problemaConClave, verificarClave } from './claves';
 import { cookieBorrada, nuevoEnlaceClave } from './autenticacion';
 import { respuestaJson } from './respuesta';
+import type { ClienteFirestore } from './firestore';
+import {
+  CATEGORIAS, COLECCION_CAJA, METODOS, SEDES, documentoNuevo, esquemaBorrado, esquemaMovimiento, movimientosDelMes, normalizar,
+} from './caja';
 import {
   opcionesServicio, opcionesModalidad, opcionesDias, opcionesFranja, opcionesParaQuien, opcionesContacto,
 } from '../../web/src/content/citas';
 
 export const PERMISOS = {
   recepcion: ['ver_solicitudes', 'cambiar_estado'],
-  administracion: ['ver_solicitudes', 'cambiar_estado', 'reabrir_solicitud', 'gestionar_usuarios', 'ver_auditoria'],
+  administracion: [
+    'ver_solicitudes', 'cambiar_estado', 'reabrir_solicitud', 'gestionar_usuarios', 'ver_auditoria',
+    'ver_caja', 'registrar_caja', 'borrar_caja', 'respaldo_caja',
+  ],
 } as const satisfies Record<Rol, readonly string[]>;
 
 export type Permiso = (typeof PERMISOS)['administracion'][number];
@@ -77,12 +88,15 @@ export interface Sesion {
   /** SHA-256 del token de la sesión actual. */
   sesionHash: string;
   pimienta: string;
+  /** Cliente de Firebase para la caja, o null si falta la cuenta de servicio. */
+  caja?: () => ClienteFirestore | null;
+  ahora?: () => Date;
 }
 
 export async function manejarApi(
   request: Request,
   url: URL,
-  { usuario, sesionHash, pimienta }: Sesion,
+  { usuario, sesionHash, pimienta, caja, ahora = () => new Date() }: Sesion,
   repo: RepositorioBackoffice,
 ): Promise<Response> {
   const actor: Actor = { correo: usuario.correo, rol: usuario.rol };
@@ -232,6 +246,86 @@ export async function manejarApi(
     const entidad = z.string().max(254).optional().catch(undefined).parse(url.searchParams.get('entidad') || undefined);
     const r = await repo.auditoria(pagina, 50, entidad);
     return respuestaJson({ ok: true, ...r, pagina, porPagina: 50 });
+  }
+
+  if (ruta === '/api/caja' || ruta.startsWith('/api/caja/')) {
+    const negado = exigir('ver_caja');
+    if (negado) return negado;
+    const fs = caja?.() ?? null;
+    if (!fs) return error(503, 'La caja aún no está conectada a Firebase (falta FIREBASE_CUENTA_SERVICIO).');
+
+    if (ruta === '/api/caja' && metodo === 'GET') {
+      const mes = url.searchParams.get('mes') ?? '';
+      if (!/^\d{4}-(0[1-9]|1[0-2])$/.test(mes)) return error(422, 'Elige un mes.');
+      return respuestaJson({
+        ok: true,
+        mes,
+        movimientos: await movimientosDelMes(fs, mes),
+        catalogos: { sedes: SEDES, categorias: CATEGORIAS, metodos: METODOS },
+        permisos: { registrar: puede(usuario.rol, 'registrar_caja'), borrar: puede(usuario.rol, 'borrar_caja') },
+      });
+    }
+
+    if (ruta === '/api/caja' && metodo === 'POST') {
+      const negado2 = exigir('registrar_caja');
+      if (negado2) return negado2;
+      let cuerpo: unknown;
+      try { cuerpo = await leerJson(request); } catch { return error(400, 'Formato no válido.'); }
+      const d = esquemaMovimiento.safeParse(cuerpo);
+      if (!d.success) return error(422, d.error.issues[0]?.message ?? 'Revisa los datos.');
+      const doc = documentoNuevo(d.data, usuario.correo, ahora());
+      // Si Firebase falla, el error llega a la pantalla: no hay "guardado" falso.
+      const id = await fs.crear(COLECCION_CAJA, doc);
+      try {
+        await repo.auditar(actor, 'caja_registrar', 'caja', id, {
+          sede: doc.sede, tipo: doc.tipo, fecha: doc.fecha, categoria: doc.categoria, metodo: doc.metodo,
+          centimos: d.data.monto, descripcion: doc.descripcion,
+        });
+      } catch (e) {
+        // Sin auditoría no queda el movimiento: se deshace para no tener registros sin rastro.
+        await fs.borrar(COLECCION_CAJA, id).catch(() => undefined);
+        throw e;
+      }
+      return respuestaJson({ ok: true, id, movimiento: normalizar({ ...doc, montoCentimos: d.data.monto, creadoEn: doc.creadoEn.toISOString(), id }) }, 201);
+    }
+
+    if (ruta === '/api/caja/respaldo' && metodo === 'GET') {
+      const negado2 = exigir('respaldo_caja');
+      if (negado2) return negado2;
+      const todo = await fs.listarTodo(COLECCION_CAJA);
+      await repo.auditar(actor, 'caja_respaldo', 'caja', null, { documentos: todo.length });
+      const fecha = ahora().toISOString().slice(0, 10);
+      return new Response(JSON.stringify({ coleccion: COLECCION_CAJA, generado: ahora().toISOString(), documentos: todo }, null, 2), {
+        headers: {
+          'Content-Type': 'application/json; charset=utf-8',
+          'Content-Disposition': `attachment; filename="respaldo-caja-${fecha}.json"`,
+          'Cache-Control': 'no-store',
+        },
+      });
+    }
+
+    const mBorrar = ruta.match(/^\/api\/caja\/([A-Za-z0-9_-]{1,64})\/borrar$/);
+    if (mBorrar && metodo === 'POST') {
+      const negado2 = exigir('borrar_caja');
+      if (negado2) return negado2;
+      let cuerpo: unknown;
+      try { cuerpo = await leerJson(request); } catch { return error(400, 'Formato no válido.'); }
+      const d = esquemaBorrado.safeParse(cuerpo);
+      if (!d.success) return error(422, d.error.issues[0]?.message ?? 'Escribe el motivo.');
+      const id = mBorrar[1];
+      const original = await fs.leer(COLECCION_CAJA, id);
+      if (!original) return error(404, 'Ese movimiento ya no existe. Actualiza la lista.');
+      // Primero la copia completa en la auditoría (no se puede borrar), después el borrado en Firebase.
+      await repo.auditar(actor, 'caja_borrar', 'caja', id, { motivo: d.data.motivo, movimiento: original });
+      try {
+        await fs.borrar(COLECCION_CAJA, id);
+      } catch (e) {
+        await repo.auditar(actor, 'caja_borrar_fallido', 'caja', id, { motivo: d.data.motivo }).catch(() => undefined);
+        throw e;
+      }
+      return respuestaJson({ ok: true });
+    }
+    return error(405, 'Método no permitido.');
   }
 
   return error(404, 'No encontrado.');

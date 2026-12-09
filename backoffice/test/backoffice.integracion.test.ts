@@ -6,13 +6,19 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { crearWorker } from '../src/index';
 import { ejecutorPg } from './pg';
 import type { Entorno } from '../src/entorno';
+import { firestoreEnMemoria } from './cajaFalsa';
 
 const url = process.env.TEST_DATABASE_URL;
 const ORIGEN = 'https://meybi-backoffice.ejemplo.dev';
 
 describe.skipIf(!url)('Backoffice con PostgreSQL real', () => {
   const db = ejecutorPg(url!);
-  const worker = crearWorker(() => db);
+  const caja = firestoreEnMemoria([
+    // Movimientos antiguos tal como los guardaba la caja original (monto en float, sin montoCentimos).
+    { id: 'antiguo1', sede: 'MEYBI', tipo: 'ingreso', fecha: '2026-06-03', mesRef: '2026-06', descripcion: 'Sesión', categoria: 'Actividad de empresa', metodo: 'efectivo', monto: 0.1, fechaCreacion: '03/06 10:00' },
+    { id: 'antiguo2', sede: 'COES', tipo: 'egreso', fecha: '2026-06-04', mesRef: '2026-06', descripcion: 'Alquiler', categoria: 'Gasto de alquiler', metodo: 'transferencia', monto: 0.2, fechaCreacion: '04/06 10:00' },
+  ]);
+  const worker = crearWorker(() => db, () => caja.cliente);
   const env = {
     ASSETS: { fetch: async (r: Request) => new Response(`archivo ${new URL(r.url).pathname}`) },
     ENTORNO: 'produccion',
@@ -186,6 +192,52 @@ describe.skipIf(!url)('Backoffice con PostgreSQL real', () => {
   it('la auditoría no se puede editar ni borrar', async () => {
     await expect(db.consultar({ texto: `DELETE FROM auditoria_backoffice`, valores: [] })).rejects.toThrow(/auditoría/);
     await expect(db.consultar({ texto: `UPDATE auditoria_backoffice SET actor = 'otro'`, valores: [] })).rejects.toThrow(/auditoría/);
+  });
+
+  it('caja: solo administración; lee los movimientos antiguos sin errores de redondeo', async () => {
+    expect((await pedir('/api/caja?mes=2026-06', { cookie: recepcion })).estado).toBe(401); // recepción fue desactivada antes
+    const r = await pedir('/api/caja?mes=2026-06', { cookie: admin });
+    expect(r.estado).toBe(200);
+    expect(r.json.movimientos.map((m: any) => [m.id, m.centimos])).toEqual([['antiguo2', 20], ['antiguo1', 10]]);
+    expect((await pedir('/api/caja?mes=junio', { cookie: admin })).estado).toBe(422);
+  });
+
+  it('caja: registra en Firebase con montos en céntimos y deja auditoría', async () => {
+    const cuerpo = { sede: 'MEYBI', tipo: 'ingreso', fecha: '2026-06-10', descripcion: '<img src=x onerror=alert(1)>', categoria: 'Actividad de empresa', metodo: 'yape', monto: '0.29' };
+    const r = await pedir('/api/caja', { metodo: 'POST', cookie: admin, cuerpo });
+    expect(r.estado).toBe(201);
+    const guardado = caja.docs.get(r.json.id)!;
+    expect(guardado).toMatchObject({ mesRef: '2026-06', monto: 0.29, montoCentimos: 29, creadoPor: 'jefa@meybi.pe', descripcion: cuerpo.descripcion });
+    const aud = await db.consultar({ texto: `SELECT detalle FROM auditoria_backoffice WHERE accion = 'caja_registrar' AND entidad_id = $1`, valores: [r.json.id] });
+    expect(aud[0].detalle).toMatchObject({ centimos: 29, sede: 'MEYBI' });
+    expect((await pedir('/api/caja', { metodo: 'POST', cookie: admin, cuerpo: { ...cuerpo, monto: '1.500' } })).estado).toBe(422);
+  });
+
+  it('caja: si Firebase falla, avisa el error y no guarda nada', async () => {
+    const antes = caja.docs.size;
+    caja.fallar(true);
+    const r = await pedir('/api/caja', { metodo: 'POST', cookie: admin, cuerpo: { sede: 'COES', tipo: 'egreso', fecha: '2026-06-11', descripcion: 'Luz', categoria: 'Gasto de alquiler', metodo: 'efectivo', monto: '40' } });
+    caja.fallar(false);
+    expect(r.estado).toBe(502);
+    expect(r.json.error).toMatch(/No se guardó/);
+    expect(caja.docs.size).toBe(antes);
+  });
+
+  it('caja: borrar exige motivo y guarda una copia completa en la auditoría', async () => {
+    expect((await pedir('/api/caja/antiguo1/borrar', { metodo: 'POST', cookie: admin, cuerpo: { motivo: '' } })).estado).toBe(422);
+    const r = await pedir('/api/caja/antiguo1/borrar', { metodo: 'POST', cookie: admin, cuerpo: { motivo: 'Registro duplicado' } });
+    expect(r.estado).toBe(200);
+    expect(caja.docs.has('antiguo1')).toBe(false);
+    const [fila] = await db.consultar({ texto: `SELECT detalle FROM auditoria_backoffice WHERE accion = 'caja_borrar' AND entidad_id = 'antiguo1'`, valores: [] });
+    expect(fila.detalle).toMatchObject({ motivo: 'Registro duplicado', movimiento: { id: 'antiguo1', monto: 0.1, descripcion: 'Sesión' } });
+    expect((await pedir('/api/caja/antiguo1/borrar', { metodo: 'POST', cookie: admin, cuerpo: { motivo: 'otra vez' } })).estado).toBe(404);
+  });
+
+  it('caja: respaldo descargable con toda la colección', async () => {
+    const r = await pedir('/api/caja/respaldo', { cookie: admin });
+    expect(r.estado).toBe(200);
+    expect(r.headers.get('Content-Disposition')).toMatch(/respaldo-caja-\d{4}-\d{2}-\d{2}\.json/);
+    expect(r.json.documentos.length).toBe(caja.docs.size);
   });
 
   it('cerrar sesión invalida la cookie', async () => {

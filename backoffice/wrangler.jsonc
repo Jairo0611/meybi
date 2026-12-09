@@ -20,7 +20,9 @@
   },
   "vars": {
     // "produccion" usa DATABASE_URL; cualquier otro valor usa DATABASE_URL_DEV.
-    "ENTORNO": "produccion"
+    "ENTORNO": "produccion",
+    // Caja: proyecto de Firebase donde está la colección "caja-psicología" (no es secreto).
+    "FIREBASE_PROYECTO": "control-gastos-app-2464e"
   },
   // Máximo 10 intentos de ingreso por minuto por IP (además del bloqueo tras 5 fallos por correo).
   "ratelimits": [
@@ -32,7 +34,8 @@
   // Vistas previas por rama: siempre contra la base de desarrollo.
   "previews": {
     "vars": {
-      "ENTORNO": "desarrollo"
+      "ENTORNO": "desarrollo",
+      "FIREBASE_PROYECTO": "control-gastos-app-2464e"
     },
     "ratelimits": [
       { "name": "LIMITE_INGRESO", "namespace_id": "2002", "simple": { "limit": 10, "period": 60 } }

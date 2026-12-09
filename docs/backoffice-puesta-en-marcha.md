@@ -87,6 +87,12 @@ Pulsa **Deploy** (o **Save and deploy**).
 | Reabrir una solicitud cerrada | | ✓ |
 | Crear, desactivar o cambiar el rol de usuarios | | ✓ |
 | Ver el registro de auditoría | | ✓ |
+| Caja: ver, registrar, borrar con motivo y descargar respaldo | | ✓ |
+
+## 6. Conectar la Caja
+
+Sigue [caja-puesta-en-marcha.md](caja-puesta-en-marcha.md): crear la clave de Firebase, pegarla en
+Cloudflare, descargar un respaldo y cerrar el acceso directo a Firebase.
 
 ## Seguridad, en corto
 
